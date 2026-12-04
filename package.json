@@ -11,7 +11,9 @@
     "test:prepare": "tsx tests/prepare.test.ts",
     "test:money": "tsx tests/money.test.ts",
     "test:enrich": "tsx tests/enrich.test.ts",
-    "test:guard": "tsx tests/enrich_guard.test.ts"
+    "test:guard": "tsx tests/enrich_guard.test.ts",
+    "test:quality": "tsx tests/quality.test.ts",
+    "test:export": "tsx tests/export.test.ts"
   },
   "dependencies": {
     "next": "^16.5.0",
