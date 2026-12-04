@@ -1,0 +1,3 @@
+record_id,record_date,branch_id,product_id,dealer_id,channel,unit_price,unit_cost,discount_rate,status,lead_days
+D03-000001,2025-03-16,U012,P001,C05346,DIRECT,22000,14520,0.15,COMPLETED,30
+D03-000002,2025-03-17,U013,P002,C05347,DIRECT,25000,16000,0.10,COMPLETED,15
