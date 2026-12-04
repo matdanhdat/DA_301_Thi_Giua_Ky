@@ -3,3 +3,5 @@ Module 00: các file app/page.tsx, app/api/health/route.ts, data_de03/*. Module 
 Module 01: lib/csv.ts, lib/gate1.ts, app/api/gate1/route.ts, tests/*. Module sau KHÔNG được sửa trừ khi được yêu cầu rõ.
 
 Module 01B: next.config.ts dùng key /api/** để đóng gói data_de03 cho mọi API. Module sau KHÔNG đổi key này; API mới tự được đóng gói.
+
+Module 02: lib/columns.ts, lib/dimensions.ts, lib/prepare.ts, app/api/prepare/route.ts, tests/prepare.test.ts. Module sau KHÔNG được sửa trừ khi được yêu cầu rõ.
