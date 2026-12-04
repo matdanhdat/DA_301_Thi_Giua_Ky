@@ -11,3 +11,5 @@ Module 03: lib/money.ts, lib/events.ts, lib/enrich.ts, app/api/enrich/route.ts, 
 Module 03B: lib/enrich.ts và lib/events.ts đã vá (ngoại lệ một lần), thêm tests/enrich_guard.test.ts. Module sau KHÔNG được sửa trừ khi được yêu cầu rõ.
 
 Module 04: lib/pipeline.ts, lib/quality.ts, lib/gate2.ts, lib/export.ts, app/api/quality/route.ts, app/api/export/route.ts, tests/quality.test.ts, tests/export.test.ts. Module sau KHÔNG được sửa trừ khi được yêu cầu rõ.
+
+Module 05: lib/targets.ts, lib/kpi.ts, lib/decompose.ts, lib/returns.ts, app/api/analysis/route.ts, tests/analysis.test.ts. Module sau KHÔNG được sửa trừ khi được yêu cầu rõ.

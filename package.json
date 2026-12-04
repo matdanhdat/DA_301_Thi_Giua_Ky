@@ -13,7 +13,8 @@
     "test:enrich": "tsx tests/enrich.test.ts",
     "test:guard": "tsx tests/enrich_guard.test.ts",
     "test:quality": "tsx tests/quality.test.ts",
-    "test:export": "tsx tests/export.test.ts"
+    "test:export": "tsx tests/export.test.ts",
+    "test:analysis": "tsx tests/analysis.test.ts"
   },
   "dependencies": {
     "next": "^16.5.0",
