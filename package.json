@@ -10,7 +10,8 @@
     "test:gate1": "tsx tests/gate1.test.ts",
     "test:prepare": "tsx tests/prepare.test.ts",
     "test:money": "tsx tests/money.test.ts",
-    "test:enrich": "tsx tests/enrich.test.ts"
+    "test:enrich": "tsx tests/enrich.test.ts",
+    "test:guard": "tsx tests/enrich_guard.test.ts"
   },
   "dependencies": {
     "next": "^16.5.0",

@@ -11,9 +11,15 @@ export interface EventStats {
   orphanEventRows: number;
 }
 
+export interface EventQuality {
+  invalidScoreRows: number;
+  nonClaimRows: number;
+}
+
 export interface AggregateEventsResult {
   events: Map<string, EventAggregate>;
   stats: EventStats;
+  quality: EventQuality;
 }
 
 interface EventAccumulator {
@@ -24,11 +30,10 @@ interface EventAccumulator {
 
 function parseEventScore(raw: string): number | null {
   const trimmed = raw.trim();
-  if (trimmed === "" || !/^[+-]?(\d+(\.\d+)?|\.\d+)$/.test(trimmed)) {
+  if (!/^[1-5]$/.test(trimmed)) {
     return null;
   }
-  const num = Number(trimmed);
-  return Number.isFinite(num) ? num : null;
+  return Number(trimmed);
 }
 
 /**
@@ -44,6 +49,8 @@ export function aggregateEvents(
 
   let matchedEventRows = 0;
   let orphanEventRows = 0;
+  let invalidScoreRows = 0;
+  let nonClaimRows = 0;
 
   for (const row of rows) {
     const recordId = (row.record_id ?? "").trim().toUpperCase();
@@ -53,7 +60,16 @@ export function aggregateEvents(
     }
 
     matchedEventRows++;
+    const eventType = (row.event_type ?? "").trim().toUpperCase();
+    if (eventType !== "CLAIM") {
+      nonClaimRows++;
+    }
+
     const score = parseEventScore(row.event_score ?? "");
+    if (score === null) {
+      invalidScoreRows++;
+    }
+
     const existing = accumulators.get(recordId);
 
     if (existing) {
@@ -85,6 +101,10 @@ export function aggregateEvents(
       totalEventRows: rows.length,
       matchedEventRows,
       orphanEventRows,
+    },
+    quality: {
+      invalidScoreRows,
+      nonClaimRows,
     },
   };
 }

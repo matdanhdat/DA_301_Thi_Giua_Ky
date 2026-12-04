@@ -7,3 +7,5 @@ Module 01B: next.config.ts dùng key /api/** để đóng gói data_de03 cho m�
 Module 02: lib/columns.ts, lib/dimensions.ts, lib/prepare.ts, app/api/prepare/route.ts, tests/prepare.test.ts. Module sau KHÔNG được sửa trừ khi được yêu cầu rõ.
 
 Module 03: lib/money.ts, lib/events.ts, lib/enrich.ts, app/api/enrich/route.ts, tests/money.test.ts, tests/enrich.test.ts. Module sau KHÔNG được sửa trừ khi được yêu cầu rõ.
+
+Module 03B: lib/enrich.ts và lib/events.ts đã vá (ngoại lệ một lần), thêm tests/enrich_guard.test.ts. Module sau KHÔNG được sửa trừ khi được yêu cầu rõ.
