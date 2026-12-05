@@ -293,3 +293,45 @@ test("(7) identical inputs produce deterministic identical SVG output", () => {
   };
   assert.equal(columnChart(params), columnChart(params));
 });
+
+test("(8) single-category grouped columnChart and hBarChart render both series bars without n/a", () => {
+  const colSvg = columnChart({
+    title: "Tổng doanh thu ghi nhận Q3 và Q4",
+    desc: "Một danh mục với hai series",
+    categories: ["Doanh thu ghi nhận"],
+    series: [
+      { name: "Q3 2025", color: BLUE, values: [8489471127] },
+      { name: "Q4 2025", color: LIGHT, values: [7287347118] },
+    ],
+    valueLabel: fmtInt,
+    axisLabel: "VNĐ",
+  });
+  assertValidSvgStructure(colSvg, "singleCategoryColumnChart");
+  assert.ok(!colSvg.includes("n/a"));
+  const colBarRects = colSvg.match(/<rect\b[^>]*\brx="3"[^>]*>/g) ?? [];
+  assert.equal(colBarRects.length, 2);
+  assert.ok(colBarRects.some((r) => r.includes(`fill="${BLUE}"`)));
+  assert.ok(colBarRects.some((r) => r.includes(`fill="${LIGHT}"`)));
+  assert.ok(colSvg.includes(`>${fmtInt(8489471127)}<`));
+  assert.ok(colSvg.includes(`>${fmtInt(7287347118)}<`));
+
+  const hbarSvg = hBarChart({
+    title: "Thanh ngang một danh mục hai series",
+    desc: "Một danh mục với hai series",
+    categories: ["Doanh thu ghi nhận"],
+    series: [
+      { name: "Q3 2025", color: BLUE, values: [8489471127] },
+      { name: "Q4 2025", color: LIGHT, values: [7287347118] },
+    ],
+    valueLabel: fmtInt,
+    axisLabel: "VNĐ",
+  });
+  assertValidSvgStructure(hbarSvg, "singleCategoryHBarChart");
+  assert.ok(!hbarSvg.includes("n/a"));
+  const hbarBarRects = hbarSvg.match(/<rect\b[^>]*\brx="3"[^>]*>/g) ?? [];
+  assert.equal(hbarBarRects.length, 2);
+  assert.ok(hbarBarRects.some((r) => r.includes(`fill="${BLUE}"`)));
+  assert.ok(hbarBarRects.some((r) => r.includes(`fill="${LIGHT}"`)));
+  assert.ok(hbarSvg.includes(`>${fmtInt(8489471127)}<`));
+  assert.ok(hbarSvg.includes(`>${fmtInt(7287347118)}<`));
+});

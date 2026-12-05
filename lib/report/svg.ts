@@ -194,7 +194,7 @@ export function columnChart(params: MultiSeriesChartParams): string {
 
     for (let s = 0; s < serCount; s++) {
       const ser = series[s];
-      const val = s < ser.values.length ? ser.values[c] : null;
+      const val = c < ser.values.length ? ser.values[c] : null;
       const bx = groupStartX + s * (barW + barGap);
       const labelX = bx + barW / 2;
 
@@ -302,7 +302,7 @@ export function hBarChart(params: MultiSeriesChartParams): string {
 
     for (let s = 0; s < serCount; s++) {
       const ser = series[s];
-      const val = s < ser.values.length ? ser.values[c] : null;
+      const val = c < ser.values.length ? ser.values[c] : null;
       const by = startY + s * (barH + barGap);
       const labelY = by + barH / 2 + 4;
 

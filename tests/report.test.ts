@@ -315,6 +315,11 @@ test("(1)-(7) builtin POST /api/report returns valid standalone HTML with 12 SVG
   for (const bad of ["undefined", "NaN", "Infinity", "null"]) {
     assert.ok(!allTextNoTags.includes(bad), `HTML text must not contain ${bad}`);
   }
+  const c1Match = /<span class="chart-code">C1<\/span>[\s\S]*?<\/article>/.exec(
+    html
+  );
+  assert.ok(c1Match, "Missing C1 chart section in builtin HTML");
+  assert.ok(!c1Match[0].includes("n/a"), "C1 section must not contain 'n/a'");
 
   // (6) Verbatim 3 insights & 2 actions from InsightReport
   const insightRes = await runInsights({ source: "builtin" });
