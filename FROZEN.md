@@ -23,3 +23,5 @@ Module 08: lib/replay.ts, app/api/replay/route.ts, tests/replay.test.ts. Module 
 Module 09: lib/replay.ts chỉ thêm từ khóa export cho decimalsEqualExact (không đổi logic), thêm verify/independent_kpi.ts, scripts/evidence.ts, tests/replay_guard.test.ts, tests/independent.test.ts, docs/TEST_EVIDENCE.md, docs/RUN_LOG.md. Module sau KHÔNG được sửa trừ khi được yêu cầu rõ.
 
 Module 09B: scripts/evidence.ts, docs/TEST_EVIDENCE.md và docs/RUN_LOG.md đã sửa nội dung hồ sơ cho đúng sự thật (ngoại lệ một lần). Module sau KHÔNG được sửa trừ khi được yêu cầu rõ.
+
+Module 10: lib/pipeline_input.ts, lib/skills/definitions.ts, lib/agent.ts, app/api/agent/run/route.ts, app/api/agent/skills/route.ts, app/api/agent/export/route.ts, scripts/gen_skill_docs.ts, skills/*.md, docs/AGENT_ARCHITECTURE.md, tests/skills.test.ts, tests/agent.test.ts. Module sau KHÔNG được sửa trừ khi được yêu cầu rõ.
