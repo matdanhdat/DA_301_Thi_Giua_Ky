@@ -24,7 +24,9 @@
     "evidence": "tsx scripts/evidence.ts",
     "docs:skills": "tsx scripts/gen_skill_docs.ts",
     "test:skills": "tsx tests/skills.test.ts",
-    "test:agent": "tsx tests/agent.test.ts"
+    "test:agent": "tsx tests/agent.test.ts",
+    "test:drivers": "tsx tests/drivers.test.ts",
+    "test:insights": "tsx tests/insights.test.ts"
   },
   "dependencies": {
     "next": "^16.5.0",
