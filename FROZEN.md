@@ -15,3 +15,5 @@ Module 04: lib/pipeline.ts, lib/quality.ts, lib/gate2.ts, lib/export.ts, app/api
 Module 05: lib/targets.ts, lib/kpi.ts, lib/decompose.ts, lib/returns.ts, app/api/analysis/route.ts, tests/analysis.test.ts. Module sau KHÔNG được sửa trừ khi được yêu cầu rõ.
 
 Module 06: lib/stats.ts, lib/attribution.ts, app/api/returns-attribution/route.ts, tests/stats.test.ts, tests/attribution.test.ts. Module sau KHÔNG được sửa trừ khi được yêu cầu rõ.
+
+Module 07: lib/eda.ts, app/api/eda/route.ts, tests/eda.test.ts. Module sau KHÔNG được sửa trừ khi được yêu cầu rõ.
