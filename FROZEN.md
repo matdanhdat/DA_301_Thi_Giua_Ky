@@ -27,3 +27,5 @@ Module 09B: scripts/evidence.ts, docs/TEST_EVIDENCE.md và docs/RUN_LOG.md đã 
 Module 10: lib/pipeline_input.ts, lib/skills/definitions.ts, lib/agent.ts, app/api/agent/run/route.ts, app/api/agent/skills/route.ts, app/api/agent/export/route.ts, scripts/gen_skill_docs.ts, skills/*.md, docs/AGENT_ARCHITECTURE.md, tests/skills.test.ts, tests/agent.test.ts. Module sau KHÔNG được sửa trừ khi được yêu cầu rõ.
 
 Module 11: lib/format_vi.ts, lib/drivers.ts, lib/explain.ts, lib/insights.ts, lib/insights_run.ts, app/api/insights/route.ts, tests/drivers.test.ts, tests/insights.test.ts. Module sau KHÔNG được sửa trừ khi được yêu cầu rõ.
+
+Module 12: lib/ai/fact_sheet.ts, lib/ai/validate.ts, lib/ai/gemini.ts, lib/ai/ai_insight.ts, app/api/insights/ai/route.ts, app/api/ai/status/route.ts, app/api/ai/ping/route.ts, tests/ai_validate.test.ts, tests/ai_insight.test.ts. Module sau KHÔNG được sửa trừ khi được yêu cầu rõ.

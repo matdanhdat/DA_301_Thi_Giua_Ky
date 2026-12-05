@@ -26,7 +26,9 @@
     "test:skills": "tsx tests/skills.test.ts",
     "test:agent": "tsx tests/agent.test.ts",
     "test:drivers": "tsx tests/drivers.test.ts",
-    "test:insights": "tsx tests/insights.test.ts"
+    "test:insights": "tsx tests/insights.test.ts",
+    "test:ai_validate": "tsx tests/ai_validate.test.ts",
+    "test:ai_insight": "tsx tests/ai_insight.test.ts"
   },
   "dependencies": {
     "next": "^16.5.0",
