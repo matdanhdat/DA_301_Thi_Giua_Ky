@@ -1,8 +1,10 @@
-import { MAX_UPLOAD_BYTES, UPLOAD_FILENAME_REGEX } from "../agent";
+import {
+  MAX_JSON_BODY_BYTES,
+  MAX_UPLOAD_BYTES,
+  MAX_UPLOAD_FILES,
+  UPLOAD_FILENAME_REGEX,
+} from "./limits";
 import { buildRequestBody, type UploadFileInput } from "./request";
-
-export const MAX_UPLOAD_FILES = 3;
-export const MAX_JSON_BODY_BYTES = 4_500_000;
 
 export type UiUploadValidationResult =
   | { ok: true }

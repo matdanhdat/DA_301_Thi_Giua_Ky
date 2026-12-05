@@ -2,18 +2,26 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { MAX_UPLOAD_BYTES } from "../lib/agent";
+import {
+  MAX_UPLOAD_BYTES as AGENT_MAX_UPLOAD_BYTES,
+  UPLOAD_FILENAME_REGEX as AGENT_UPLOAD_FILENAME_REGEX,
+} from "../lib/agent";
 import { parseCsv } from "../lib/csv";
 import { buildCsvExports } from "../lib/export";
 import { runPipeline } from "../lib/pipeline";
 import { buildQualityReport } from "../lib/quality";
 import {
   buildRequestBody,
+  MAX_UPLOAD_BYTES,
   mergeCsvParts,
   safeFetchJson,
   UTF8_BOM,
   validateUploadFiles,
 } from "../lib/ui";
+import {
+  MAX_UPLOAD_BYTES as LIMITS_MAX_UPLOAD_BYTES,
+  UPLOAD_FILENAME_REGEX as LIMITS_UPLOAD_FILENAME_REGEX,
+} from "../lib/ui/limits";
 
 async function withMockFetch(
   mockFn: typeof fetch,
@@ -462,5 +470,17 @@ test("18. safeFetchJson extracts AGENT_STOPPED / 422 domain error cleanly", asyn
       assert.equal(res.error.code, "GATE1_FAILED");
       assert.equal(res.error.message, "Gate 1 không đạt cấu trúc tệp.");
     }
+  );
+});
+
+test("19. lib/ui/limits.ts matches lib/agent.ts MAX_UPLOAD_BYTES and UPLOAD_FILENAME_REGEX exactly", () => {
+  assert.equal(LIMITS_MAX_UPLOAD_BYTES, AGENT_MAX_UPLOAD_BYTES);
+  assert.equal(
+    LIMITS_UPLOAD_FILENAME_REGEX.source,
+    AGENT_UPLOAD_FILENAME_REGEX.source
+  );
+  assert.equal(
+    LIMITS_UPLOAD_FILENAME_REGEX.flags,
+    AGENT_UPLOAD_FILENAME_REGEX.flags
   );
 });

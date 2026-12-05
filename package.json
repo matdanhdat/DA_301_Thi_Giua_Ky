@@ -32,7 +32,8 @@
     "report:sample": "tsx scripts/gen_sample_report.ts",
     "test:report_svg": "tsx tests/report_svg.test.ts",
     "test:report": "tsx tests/report.test.ts",
-    "test:ui_logic": "tsx tests/ui_logic.test.ts"
+    "test:ui_logic": "tsx tests/ui_logic.test.ts",
+    "test:ui_flow": "tsx tests/ui_flow.test.ts"
   },
   "dependencies": {
     "next": "^16.5.0",

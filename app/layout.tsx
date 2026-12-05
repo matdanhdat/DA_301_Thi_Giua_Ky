@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Agent Đề 03",
-  description: "Module 00 - Khung dự án Next.js",
+  title: "Đồng Xanh Analytics",
+  description:
+    "Hệ thống Agent phân tích doanh thu, chất lượng dữ liệu và tỷ lệ trả lại",
 };
 
 export default function RootLayout({

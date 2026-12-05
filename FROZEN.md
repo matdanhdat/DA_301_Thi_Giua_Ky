@@ -33,3 +33,5 @@ Module 12: lib/ai/fact_sheet.ts, lib/ai/validate.ts, lib/ai/gemini.ts, lib/ai/ai
 Module 13: lib/report/svg.ts, lib/report/bundle.ts, lib/report/checks.ts, lib/report/html.ts, app/api/report/route.ts, scripts/gen_sample_report.ts, docs/BAO_CAO_MAU.html, tests/report_svg.test.ts, tests/report.test.ts. Module sau KHÔNG được sửa trừ khi được yêu cầu rõ.
 
 Module 14a: lib/ui/request.ts, lib/ui/upload.ts, lib/ui/csv_merge.ts, lib/ui/fetch_json.ts, lib/ui/index.ts, tests/ui_logic.test.ts. Module sau KHÔNG được sửa trừ khi được yêu cầu rõ.
+
+Module 14b: lib/ui/limits.ts, lib/ui/types.ts, lib/ui/runner.ts, app/layout.tsx, app/globals.css, app/page.tsx, app/error.tsx, app/not-found.tsx, components/TabNav.tsx, components/OverviewTab.tsx, components/DataTab.tsx, components/PlaceholderTab.tsx, tests/ui_flow.test.ts (và cập nhật lib/ui/upload.ts, lib/ui/index.ts, tests/ui_logic.test.ts). Module sau KHÔNG được sửa trừ khi được yêu cầu rõ.
