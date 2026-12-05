@@ -17,7 +17,8 @@
     "test:analysis": "tsx tests/analysis.test.ts",
     "test:stats": "tsx tests/stats.test.ts",
     "test:attribution": "tsx tests/attribution.test.ts",
-    "test:eda": "tsx tests/eda.test.ts"
+    "test:eda": "tsx tests/eda.test.ts",
+    "test:replay": "tsx tests/replay.test.ts"
   },
   "dependencies": {
     "next": "^16.5.0",

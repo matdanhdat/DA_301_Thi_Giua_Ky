@@ -17,3 +17,5 @@ Module 05: lib/targets.ts, lib/kpi.ts, lib/decompose.ts, lib/returns.ts, app/api
 Module 06: lib/stats.ts, lib/attribution.ts, app/api/returns-attribution/route.ts, tests/stats.test.ts, tests/attribution.test.ts. Module sau KHÔNG được sửa trừ khi được yêu cầu rõ.
 
 Module 07: lib/eda.ts, app/api/eda/route.ts, tests/eda.test.ts. Module sau KHÔNG được sửa trừ khi được yêu cầu rõ.
+
+Module 08: lib/replay.ts, app/api/replay/route.ts, tests/replay.test.ts. Module sau KHÔNG được sửa trừ khi được yêu cầu rõ.
