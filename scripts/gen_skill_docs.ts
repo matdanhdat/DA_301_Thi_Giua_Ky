@@ -156,7 +156,7 @@ function renderArchitectureMarkdown(): string {
     "## Giới hạn",
     "",
     "- **Chế độ tải lên (`upload`):** Các bảng danh mục (`units.csv`, `items.csv`, `parties.csv`), bảng chỉ tiêu (`targets.csv`) và nhật ký sự kiện (`events.csv`) luôn lấy cố định từ thư mục `data_de03` (`dimensionSource = \"data_de03\"`).",
-    "- **Giới hạn kích thước:** Tổng dung lượng UTF-8 của các tệp tải lên tối đa `4.000.000` byte (do giới hạn payload 4,5 MB của nền tảng); vượt ngưỡng trả HTTP `413`.",
+    "- **Giới hạn kích thước:** Tổng dung lượng văn bản tải lên tối đa 4.200.000 byte; ngoài ra thân yêu cầu JSON không được vượt 4.500.000 byte do giới hạn nền tảng (tệp có xuống dòng CRLF làm thân JSON lớn hơn khoảng 2 byte mỗi dòng; giao diện sẽ kiểm tra dung lượng trước khi gửi).",
     "- **Tên tệp và tiêu đề cột tải lên:** Chỉ nhận 1–3 tệp `.csv` khớp `/^[A-Za-z0-9._-]{1,80}\\.csv$/i`, không trùng tên; tệp tải lên phải có tên và tiêu đề cột như `source_A.csv` hoặc `source_B.csv`, riêng tiêu đề tiền tố `src_` chỉ nhận khi tên tệp là `source_B.csv`.",
     "",
     "## Phân công thành viên",

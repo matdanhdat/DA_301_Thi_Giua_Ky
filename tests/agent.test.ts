@@ -308,7 +308,7 @@ test("(7) missing quantity column, empty file, and header-only file stop at step
   }
 });
 
-test("(8) POST /api/agent/run validates bad filenames (400), duplicates (400), invalid JSON (400), >4MB (413), bad source (400), and builtin (200)", async () => {
+test("(8) POST /api/agent/run validates bad filenames (400), duplicates (400), invalid JSON (400), >4.2MB (413) & =4.2MB (!413), bad source (400), and builtin (200)", async () => {
   const badExt = await runPost(
     new Request("http://localhost/api/agent/run", {
       method: "POST",
@@ -345,17 +345,33 @@ test("(8) POST /api/agent/run validates bad filenames (400), duplicates (400), i
   );
   assert.equal(invalidJson.status, 400);
 
+  const atLimit = await runPost(
+    new Request("http://localhost/api/agent/run", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        source: "upload",
+        files: [{ fileName: "at_limit.csv", text: "x".repeat(4_200_000) }],
+      }),
+    })
+  );
+  assert.notEqual(atLimit.status, 413);
+  assert.ok(atLimit.status === 400 || atLimit.status === 422);
+
   const tooBig = await runPost(
     new Request("http://localhost/api/agent/run", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         source: "upload",
-        files: [{ fileName: "big.csv", text: "x".repeat(4_000_001) }],
+        files: [{ fileName: "big.csv", text: "x".repeat(4_200_001) }],
       }),
     })
   );
   assert.equal(tooBig.status, 413);
+  const tooBigJson = (await tooBig.json()) as { error: string };
+  assert.ok(tooBigJson.error.includes("4200000"));
+  assert.ok(tooBigJson.error.includes("4.500.000"));
 
   const badSource = await runPost(
     new Request("http://localhost/api/agent/run", {
@@ -511,4 +527,78 @@ test("(10) alternating builtin and upload runs stay completely isolated without 
 
   assertBuiltinSectionG(b1);
   assertBuiltinSectionG(b2);
+});
+
+test("(11) POST /api/agent/run upload original source_A.csv + source_B.csv (BOM + CRLF intact) succeeds with 200 and matches builtin", async () => {
+  const textA = readRealSource("source_A.csv");
+  const textB = readRealSource("source_B.csv");
+  const totalTextBytes =
+    Buffer.byteLength(textA, "utf8") + Buffer.byteLength(textB, "utf8");
+  const bodyJson = JSON.stringify({
+    source: "upload",
+    files: [
+      { fileName: "source_A.csv", text: textA },
+      { fileName: "source_B.csv", text: textB },
+    ],
+  });
+  const jsonBodyBytes = Buffer.byteLength(bodyJson, "utf8");
+
+  assert.ok(jsonBodyBytes < 4_500_000, `JSON body too large: ${jsonBodyBytes}`);
+
+  const res = await runPost(
+    new Request("http://localhost/api/agent/run", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: bodyJson,
+    })
+  );
+  assert.equal(res.status, 200);
+
+  const json = (await res.json()) as AgentRunResult;
+  console.log("[upload A+B original]", {
+    totalTextBytes,
+    jsonBodyBytes,
+    durationMs: json.durationMs,
+  });
+
+  assertBuiltinSectionG(json);
+});
+
+test("(12) POST /api/agent/run upload normalized source_A.csv + source_B.csv (strip BOM + CRLF->LF) matches builtin", async () => {
+  const normA = readRealSource("source_A.csv")
+    .replace(/^\uFEFF/, "")
+    .replace(/\r\n/g, "\n");
+  const normB = readRealSource("source_B.csv")
+    .replace(/^\uFEFF/, "")
+    .replace(/\r\n/g, "\n");
+  const totalTextBytes =
+    Buffer.byteLength(normA, "utf8") + Buffer.byteLength(normB, "utf8");
+  const bodyJson = JSON.stringify({
+    source: "upload",
+    files: [
+      { fileName: "source_A.csv", text: normA },
+      { fileName: "source_B.csv", text: normB },
+    ],
+  });
+  const jsonBodyBytes = Buffer.byteLength(bodyJson, "utf8");
+
+  assert.ok(jsonBodyBytes < 4_500_000, `JSON body too large: ${jsonBodyBytes}`);
+
+  const res = await runPost(
+    new Request("http://localhost/api/agent/run", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: bodyJson,
+    })
+  );
+  assert.equal(res.status, 200);
+
+  const json = (await res.json()) as AgentRunResult;
+  console.log("[upload A+B normalized]", {
+    totalTextBytes,
+    jsonBodyBytes,
+    durationMs: json.durationMs,
+  });
+
+  assertBuiltinSectionG(json);
 });

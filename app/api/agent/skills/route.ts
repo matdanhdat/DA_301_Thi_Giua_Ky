@@ -7,6 +7,7 @@ import {
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 /**
  * Expose the single-source-of-truth Skill registry, KPI dictionary, and stop/continue rules.

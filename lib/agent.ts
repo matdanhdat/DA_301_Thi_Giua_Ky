@@ -185,7 +185,7 @@ export type AgentRunInput =
   | { source: "builtin" }
   | { source: "upload"; files: SourceFileInput[] };
 
-export const MAX_UPLOAD_BYTES = 4_000_000;
+export const MAX_UPLOAD_BYTES = 4_200_000;
 export const UPLOAD_FILENAME_REGEX = /^[A-Za-z0-9._-]{1,80}\.csv$/i;
 export const INVALID_FILENAME_MSG =
   "Chỉ nhận tệp .csv với tên chỉ gồm chữ, số, dấu chấm, gạch ngang, gạch dưới";
@@ -260,7 +260,7 @@ export function validateUploadFiles(rawFiles: unknown): UploadValidationResult {
     return {
       ok: false,
       status: 413,
-      error: `PAYLOAD_TOO_LARGE: Tổng dung lượng các tệp tải lên (${totalBytes} byte) vượt quá giới hạn ${MAX_UPLOAD_BYTES} byte.`,
+      error: `PAYLOAD_TOO_LARGE: Tổng dung lượng các tệp tải lên (${totalBytes} byte) vượt quá giới hạn ${MAX_UPLOAD_BYTES} byte. Thân yêu cầu JSON không được vượt 4.500.000 byte do giới hạn nền tảng.`,
     };
   }
 
