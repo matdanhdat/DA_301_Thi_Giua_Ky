@@ -20,4 +20,6 @@ Module 07: lib/eda.ts, app/api/eda/route.ts, tests/eda.test.ts. Module sau KHÔN
 
 Module 08: lib/replay.ts, app/api/replay/route.ts, tests/replay.test.ts. Module sau KHÔNG được sửa trừ khi được yêu cầu rõ.
 
-Module 09: lib/replay.ts đã vá (ngoại lệ một lần: sửa decimalsEqualExact và export hàm này), thêm verify/independent_kpi.ts, scripts/evidence.ts, tests/replay_guard.test.ts, tests/independent.test.ts, docs/TEST_EVIDENCE.md, docs/RUN_LOG.md. Module sau KHÔNG được sửa trừ khi được yêu cầu rõ.
+Module 09: lib/replay.ts chỉ thêm từ khóa export cho decimalsEqualExact (không đổi logic), thêm verify/independent_kpi.ts, scripts/evidence.ts, tests/replay_guard.test.ts, tests/independent.test.ts, docs/TEST_EVIDENCE.md, docs/RUN_LOG.md. Module sau KHÔNG được sửa trừ khi được yêu cầu rõ.
+
+Module 09B: scripts/evidence.ts, docs/TEST_EVIDENCE.md và docs/RUN_LOG.md đã sửa nội dung hồ sơ cho đúng sự thật (ngoại lệ một lần). Module sau KHÔNG được sửa trừ khi được yêu cầu rõ.

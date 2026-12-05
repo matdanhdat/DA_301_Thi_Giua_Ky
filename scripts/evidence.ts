@@ -51,7 +51,7 @@ function pow10BigInt(exp: number): bigint {
   return acc;
 }
 
-function normalizeLegacyDecimal(raw: string): string {
+function normalizeIllustrativeDecimal(raw: string): string {
   let s = raw.trim();
   if (s.startsWith("+")) s = s.slice(1);
   if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, "");
@@ -61,11 +61,13 @@ function normalizeLegacyDecimal(raw: string): string {
 }
 
 /**
- * bản sao hàm ở tag v08 (chứa lỗi cố ý dùng maxScale - sa.scale cho intB để chứng minh trước bản vá)
+ * Hàm minh họa công thức sai thường gặp (dùng chung hệ số căn chỉnh của số thứ nhất
+ * cho cả hai số). Chỉ dùng để minh họa đối chứng, KHÔNG phải mã từng chạy ở bất kỳ
+ * bản nào của hệ thống.
  */
-function legacyDecimalsEqual(a: string, b: string): boolean {
-  const sa = parseDecimalToScaled(normalizeLegacyDecimal(a));
-  const sb = parseDecimalToScaled(normalizeLegacyDecimal(b));
+function illustrativeWrongEqual(a: string, b: string): boolean {
+  const sa = parseDecimalToScaled(normalizeIllustrativeDecimal(a));
+  const sb = parseDecimalToScaled(normalizeIllustrativeDecimal(b));
   const maxScale = Math.max(sa.scale, sb.scale);
   const intA = sa.int * pow10BigInt(maxScale - sa.scale);
   const intB = sb.int * pow10BigInt(maxScale - sa.scale);
@@ -250,19 +252,28 @@ async function main() {
     throw new Error("PIPELINE_NOT_OK");
   }
   const baseState = buildBaseState(pipeline);
+  const replayStartedAt = new Date();
+  const replayStartMs = replayStartedAt.getTime();
   const replayScenario = runReplayScenario(baseState, replayText);
-  const tReplayEndMs = Date.now();
   if (replayScenario.ok) {
     const tRun1End = new Date(
-      tReplayEndMs -
-        Math.round(
-          replayScenario.durationMs.run2 + replayScenario.durationMs.secondLoad
-        )
+      Math.round(replayStartMs + replayScenario.durationMs.run1)
     ).toISOString();
     const tRun2End = new Date(
-      tReplayEndMs - Math.round(replayScenario.durationMs.secondLoad)
+      Math.round(
+        replayStartMs +
+          replayScenario.durationMs.run1 +
+          replayScenario.durationMs.run2
+      )
     ).toISOString();
-    const tSecondEnd = new Date(tReplayEndMs).toISOString();
+    const tSecondEnd = new Date(
+      Math.round(
+        replayStartMs +
+          replayScenario.durationMs.run1 +
+          replayScenario.durationMs.run2 +
+          replayScenario.durationMs.secondLoad
+      )
+    ).toISOString();
     logEntries.push({
       timestamp: tRun1End,
       step: "replay(run1)",
@@ -594,24 +605,28 @@ async function main() {
     status: t9Ok ? "PASS" : "FAIL",
   });
 
-  // T10: Fix 2 (decimalsEqualExact replay numeric compare, Module 09)
-  const legacyBad1 = legacyDecimalsEqual("1000", "100.0");
-  const legacyBad2 = legacyDecimalsEqual("30", "30.0");
-  const fixed1 = decimalsEqualExact("1000", "100.0");
-  const fixed2 = decimalsEqualExact("30", "30.0");
+  // T10: Anti-regression numeric equality in lib/replay.ts
+  const eq1 = decimalsEqualExact("1000", "100.0");
+  const eq2 = decimalsEqualExact("30", "30.0");
+  const eq3 = decimalsEqualExact("5", "0.5");
+  const eq4 = decimalsEqualExact("0.1", "0.10");
+  const eq5 = decimalsEqualExact("+5", "5");
+  const wrongDemo = illustrativeWrongEqual("1000", "100.0");
   const t10Ok =
-    legacyBad1 === true &&
-    legacyBad2 === false &&
-    fixed1 === false &&
-    fixed2 === true;
+    eq1 === false &&
+    eq2 === true &&
+    eq3 === false &&
+    eq4 === true &&
+    eq5 === true;
 
   evidenceRows.push({
     id: "T10",
-    name: "Lỗi đã sửa 2 (so sánh số replay, module 09)",
-    input: 'Cặp ("1000","100.0") và ("30","30.0") qua legacyDecimalsEqual vs decimalsEqualExact',
+    name: "Chống hồi quy: so sánh số theo giá trị trong replay",
+    input:
+      'Các cặp số đưa vào decimalsEqualExact của lib/replay.ts hiện hành: ("1000","100.0"), ("30","30.0"), ("5","0.5"), ("0.1","0.10"), ("+5","5")',
     expected:
-      "TRƯỚC (legacy): (1000,100.0)=true (sai), (30,30.0)=false (sai); SAU (patched): false, true",
-    actual: `TRƯỚC: (${legacyBad1}, ${legacyBad2}); SAU: (${fixed1}, ${fixed2})`,
+      '("1000","100.0") = false; ("30","30.0") = true; ("5","0.5") = false; ("0.1","0.10") = true; ("+5","5") = true',
+    actual: `("1000","100.0")=${eq1}, ("30","30.0")=${eq2}, ("5","0.5")=${eq3}, ("0.1","0.10")=${eq4}, ("+5","5")=${eq5}`,
     status: t10Ok ? "PASS" : "FAIL",
   });
 
@@ -648,7 +663,7 @@ async function main() {
     "",
     `- Thời điểm chạy (UTC): \`${runStartedIso}\``,
     `- Node: \`${process.version}\``,
-    `- Commit: \`${commitShort}\``,
+    `- Commit nền (HEAD trước khi commit hồ sơ này): \`${commitShort}\``,
     "",
     "| Mã test | Tên | Đầu vào | Kết quả kỳ vọng | Kết quả thực tế | Kết luận |",
     "| --- | --- | --- | --- | --- | --- |",
@@ -657,14 +672,17 @@ async function main() {
         `| ${sanitizeCell(r.id)} | ${sanitizeCell(r.name)} | ${sanitizeCell(r.input)} | ${sanitizeCell(r.expected)} | ${sanitizeCell(r.actual)} | ${r.status} |`
     ),
     "",
+    `Đối chứng minh họa: một công thức sai thường gặp (dùng chung hệ số căn chỉnh của số thứ nhất cho cả hai số) cho kết quả true với cặp (1000, 100.0). Hàm minh họa illustrativeWrongEqual được viết trong scripts/evidence.ts chỉ để minh họa, KHÔNG phải mã từng chạy ở bất kỳ bản nào của hệ thống. (Kết quả chạy thật: illustrativeWrongEqual("1000", "100.0") = ${wrongDemo}.)`,
+    "",
     "## Lỗi đã sửa: trước và sau",
     "",
     `1. **Module 03B — Chuỗi số \`".5"\` và \`"+3"\` (T9):**`,
-    `   - **Trước bản vá:** Gọi thẳng \`revenueRounded("+3", "1000", ".5")\` trong \`lib/money.ts\` ném ngoại lệ \`${t9BeforeError}\` do regex chỉ nhận \`-?\\d+(\\.\\d+)?\`.`,
+    `   - **Trước bản vá:** Mô phỏng bằng cách gọi hàm \`revenueRounded("+3", "1000", ".5")\` trực tiếp trên chuỗi chưa chuẩn hóa (đúng đường dữ liệu mà \`enrich\` ở tag \`v03\` đã dùng: \`prepare\` giữ nguyên \`"+3"\` và \`".5"\`, còn \`enrich\` ở \`v03\` truyền thẳng \`row.quantity, row.unit_price, row.discount_rate\` vào \`revenueRounded\` không qua bước chuẩn hóa chuỗi số nào) -> ném ngoại lệ \`${t9BeforeError}\`.`,
     `   - **Sau bản vá:** Sau khi chuẩn hóa qua \`prepare()\` + \`canonicalDecimal()\` ở \`lib/enrich.ts\` (với \`quantity="+3"\`, \`unit_price="1,000"\`, \`unit_cost="400"\`, \`discount_rate=".5"\`), kết quả thu được \`revenue=${t9Row?.revenue}\`, \`cost=${t9Row?.cost}\`, \`grossProfit=${t9Row?.grossProfit}\`.`,
-    `2. **Module 09 — So sánh số \`decimalsEqualExact\` trong \`lib/replay.ts\` (T10):**`,
-    `   - **Trước bản vá (bản sao công thức lỗi \`maxScale - sa.scale\` cho \`intB\`):** \`legacyDecimalsEqual("1000", "100.0") = ${legacyBad1}\` (nuốt xung đột) và \`legacyDecimalsEqual("30", "30.0") = ${legacyBad2}\` (báo xung đột oan).`,
-    `   - **Sau khi sửa & export \`decimalsEqualExact\` (dùng đúng \`maxScale - sb.scale\` cho \`intB\`):** \`decimalsEqualExact("1000", "100.0") = ${fixed1}\` và \`decimalsEqualExact("30", "30.0") = ${fixed2}\`.`,
+    "",
+    "## Ghi chú trung thực",
+    "",
+    "Module 09 không sửa lỗi nào trong lib/replay.ts: hàm decimalsEqualExact đã đúng từ module 08; module 09 chỉ thêm từ khóa export cho hàm này và bộ test chống hồi quy tests/replay_guard.test.ts.",
     "",
   ];
 
@@ -674,14 +692,16 @@ async function main() {
     "",
     `- Thời điểm chạy (UTC): \`${runStartedIso}\``,
     `- Node: \`${process.version}\``,
-    `- Commit: \`${commitShort}\``,
+    `- Commit nền (HEAD trước khi commit hồ sơ này): \`${commitShort}\``,
     "",
-    "| Thời điểm (UTC) | Bước | Kết quả | Số liệu chính | durationMs |",
+    "| Thời điểm kết thúc (UTC) | Bước | Kết quả | Số liệu chính | durationMs |",
     "| --- | --- | --- | --- | --- |",
     ...logEntries.map(
       (e) =>
         `| ${e.timestamp} | ${sanitizeCell(e.step)} | ${e.status} | ${sanitizeCell(e.metrics)} | ${e.durationMs} |`
     ),
+    "",
+    `Các bước khác ghi lúc kết thúc bước; ba dòng replay tính từ thời điểm bắt đầu thật của kịch bản (\`${replayStartedAt.toISOString()}\`) cộng thời lượng đo được.`,
     "",
   ];
 

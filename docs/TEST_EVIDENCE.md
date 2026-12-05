@@ -1,8 +1,8 @@
 # Hồ sơ bằng chứng kiểm thử (TEST EVIDENCE)
 
-- Thời điểm chạy (UTC): `2026-12-05T00:38:06.903Z`
+- Thời điểm chạy (UTC): `2026-12-05T00:55:42.736Z`
 - Node: `v20.18.0`
-- Commit: `f81c698`
+- Commit nền (HEAD trước khi commit hồ sơ này): `d068378`
 
 | Mã test | Tên | Đầu vào | Kết quả kỳ vọng | Kết quả thực tế | Kết luận |
 | --- | --- | --- | --- | --- | --- |
@@ -15,14 +15,17 @@
 | T7 | Nạp lại (replay) | baseState + replay_batch.csv (run1, run2, secondLoad) | baseSha256=b953594fb6073ca97be165be56d6ce4d4d904592c6bda5207d599ac00cd663cd (không đổi); run1=run2 Sha256=a8cb490ee930e91b2dab6cb842b041e59c0a0474ebe17b2b40a4af76d45c34ce; secondLoad thêm 0 khóa | baseBefore=b953594fb6073ca97be165be56d6ce4d4d904592c6bda5207d599ac00cd663cd, baseAfter=b953594fb6073ca97be165be56d6ce4d4d904592c6bda5207d599ac00cd663cd, run1=a8cb490ee930e91b2dab6cb842b041e59c0a0474ebe17b2b40a4af76d45c34ce, run2=a8cb490ee930e91b2dab6cb842b041e59c0a0474ebe17b2b40a4af76d45c34ce, secondLoadAdded=0 | PASS |
 | T8 | Thiếu cột | replay thiếu unit_price; bản source_A.csv cắt bỏ cột quantity trong bộ nhớ | replay trả ok=false GATE1_FAILED, base giữ nguyên hash và revenue=32418510810; source_A cắt quantity fail MISSING_COLUMNS | replay: ok=false, code=GATE1_FAILED, baseRev=32418510810; source_A cắt quantity: ok=false, errors=["MISSING_COLUMNS: Thiếu các cột bắt buộc sau ánh xạ: quantity."] | PASS |
 | T9 | Lỗi đã sửa 1 (".5" & "+3", module 03B) | TRƯỚC: revenueRounded("+3","1000",".5"); SAU: CSV qua prepare+enrich với +3, "1,000", .5, unit_cost=400 | TRƯỚC ném INVALID_DECIMAL; SAU revenue=1500, cost=1200, grossProfit=300 | TRƯỚC: INVALID_DECIMAL: Chuỗi số không đúng định dạng "-?\d+(\.\d+)?": "+3"; SAU: rev=1500, cost=1200, gp=300 | PASS |
-| T10 | Lỗi đã sửa 2 (so sánh số replay, module 09) | Cặp ("1000","100.0") và ("30","30.0") qua legacyDecimalsEqual vs decimalsEqualExact | TRƯỚC (legacy): (1000,100.0)=true (sai), (30,30.0)=false (sai); SAU (patched): false, true | TRƯỚC: (true, false); SAU: (false, true) | PASS |
-| T11 | Thời gian hai lần chạy cùng dữ liệu | stageDurationsMs của run1 và run2 từ runReplayScenario | Ghi nhận thời gian (ms) thực tế và nhận xét chênh lệch dưới 50% | run1=181.51 ms, run2=189.53 ms — Chênh lệch 4.23% (< 50%), thời gian hai lần chạy ổn định. | PASS |
+| T10 | Chống hồi quy: so sánh số theo giá trị trong replay | Các cặp số đưa vào decimalsEqualExact của lib/replay.ts hiện hành: ("1000","100.0"), ("30","30.0"), ("5","0.5"), ("0.1","0.10"), ("+5","5") | ("1000","100.0") = false; ("30","30.0") = true; ("5","0.5") = false; ("0.1","0.10") = true; ("+5","5") = true | ("1000","100.0")=false, ("30","30.0")=true, ("5","0.5")=false, ("0.1","0.10")=true, ("+5","5")=true | PASS |
+| T11 | Thời gian hai lần chạy cùng dữ liệu | stageDurationsMs của run1 và run2 từ runReplayScenario | Ghi nhận thời gian (ms) thực tế và nhận xét chênh lệch dưới 50% | run1=184.76 ms, run2=172.05 ms — Chênh lệch 6.88% (< 50%), thời gian hai lần chạy ổn định. | PASS |
+
+Đối chứng minh họa: một công thức sai thường gặp (dùng chung hệ số căn chỉnh của số thứ nhất cho cả hai số) cho kết quả true với cặp (1000, 100.0). Hàm minh họa illustrativeWrongEqual được viết trong scripts/evidence.ts chỉ để minh họa, KHÔNG phải mã từng chạy ở bất kỳ bản nào của hệ thống. (Kết quả chạy thật: illustrativeWrongEqual("1000", "100.0") = true.)
 
 ## Lỗi đã sửa: trước và sau
 
 1. **Module 03B — Chuỗi số `".5"` và `"+3"` (T9):**
-   - **Trước bản vá:** Gọi thẳng `revenueRounded("+3", "1000", ".5")` trong `lib/money.ts` ném ngoại lệ `INVALID_DECIMAL: Chuỗi số không đúng định dạng "-?\d+(\.\d+)?": "+3"` do regex chỉ nhận `-?\d+(\.\d+)?`.
+   - **Trước bản vá:** Mô phỏng bằng cách gọi hàm `revenueRounded("+3", "1000", ".5")` trực tiếp trên chuỗi chưa chuẩn hóa (đúng đường dữ liệu mà `enrich` ở tag `v03` đã dùng: `prepare` giữ nguyên `"+3"` và `".5"`, còn `enrich` ở `v03` truyền thẳng `row.quantity, row.unit_price, row.discount_rate` vào `revenueRounded` không qua bước chuẩn hóa chuỗi số nào) -> ném ngoại lệ `INVALID_DECIMAL: Chuỗi số không đúng định dạng "-?\d+(\.\d+)?": "+3"`.
    - **Sau bản vá:** Sau khi chuẩn hóa qua `prepare()` + `canonicalDecimal()` ở `lib/enrich.ts` (với `quantity="+3"`, `unit_price="1,000"`, `unit_cost="400"`, `discount_rate=".5"`), kết quả thu được `revenue=1500`, `cost=1200`, `grossProfit=300`.
-2. **Module 09 — So sánh số `decimalsEqualExact` trong `lib/replay.ts` (T10):**
-   - **Trước bản vá (bản sao công thức lỗi `maxScale - sa.scale` cho `intB`):** `legacyDecimalsEqual("1000", "100.0") = true` (nuốt xung đột) và `legacyDecimalsEqual("30", "30.0") = false` (báo xung đột oan).
-   - **Sau khi sửa & export `decimalsEqualExact` (dùng đúng `maxScale - sb.scale` cho `intB`):** `decimalsEqualExact("1000", "100.0") = false` và `decimalsEqualExact("30", "30.0") = true`.
+
+## Ghi chú trung thực
+
+Module 09 không sửa lỗi nào trong lib/replay.ts: hàm decimalsEqualExact đã đúng từ module 08; module 09 chỉ thêm từ khóa export cho hàm này và bộ test chống hồi quy tests/replay_guard.test.ts.
