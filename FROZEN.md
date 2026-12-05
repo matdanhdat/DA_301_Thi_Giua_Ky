@@ -31,3 +31,5 @@ Module 11: lib/format_vi.ts, lib/drivers.ts, lib/explain.ts, lib/insights.ts, li
 Module 12: lib/ai/fact_sheet.ts, lib/ai/validate.ts, lib/ai/gemini.ts, lib/ai/ai_insight.ts, app/api/insights/ai/route.ts, app/api/ai/status/route.ts, app/api/ai/ping/route.ts, tests/ai_validate.test.ts, tests/ai_insight.test.ts. Module sau KHÔNG được sửa trừ khi được yêu cầu rõ.
 
 Module 13: lib/report/svg.ts, lib/report/bundle.ts, lib/report/checks.ts, lib/report/html.ts, app/api/report/route.ts, scripts/gen_sample_report.ts, docs/BAO_CAO_MAU.html, tests/report_svg.test.ts, tests/report.test.ts. Module sau KHÔNG được sửa trừ khi được yêu cầu rõ.
+
+Module 14a: lib/ui/request.ts, lib/ui/upload.ts, lib/ui/csv_merge.ts, lib/ui/fetch_json.ts, lib/ui/index.ts, tests/ui_logic.test.ts. Module sau KHÔNG được sửa trừ khi được yêu cầu rõ.
