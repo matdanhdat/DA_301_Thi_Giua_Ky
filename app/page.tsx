@@ -1,17 +1,29 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { AgentReportTab } from "../components/AgentReportTab";
 import { DataTab } from "../components/DataTab";
+import { EdaTab } from "../components/EdaTab";
+import {
+  KpiDiagnosisTab,
+  type AiRewriteUiState,
+} from "../components/KpiDiagnosisTab";
 import { OverviewTab } from "../components/OverviewTab";
-import { PlaceholderTab } from "../components/PlaceholderTab";
+import { QualityTab } from "../components/QualityTab";
 import { TabNav } from "../components/TabNav";
 import {
+  buildRequestBody,
   createInitialRunState,
   executeRunAllFlow,
+  safeFetchJson,
   validateUploadFiles,
 } from "../lib/ui";
 import type { DataSourceMode, UploadFileInput } from "../lib/ui/request";
-import type { RunState, TabId } from "../lib/ui/types";
+import type {
+  AiInsightReportResponse,
+  RunState,
+  TabId,
+} from "../lib/ui/types";
 
 function getHeaderStatusText(status: RunState["status"]): {
   label: string;
@@ -43,12 +55,26 @@ export default function HomePage() {
   const [runState, setRunState] = useState<RunState>(() =>
     createInitialRunState("builtin")
   );
+  const [aiState, setAiState] = useState<AiRewriteUiState>({
+    enabled: false,
+    loading: false,
+    response: null,
+    errorMessage: null,
+  });
 
   // Synchronous lock to guarantee a double-click never triggers two concurrent runs.
   const runningRef = useRef<boolean>(false);
+  const runGenerationRef = useRef<number>(0);
 
   function resetRunResults(nextSource: DataSourceMode) {
+    runGenerationRef.current += 1;
     setRunState(createInitialRunState(nextSource));
+    setAiState({
+      enabled: false,
+      loading: false,
+      response: null,
+      errorMessage: null,
+    });
   }
 
   function handleChangeSource(nextSource: DataSourceMode) {
@@ -121,12 +147,92 @@ export default function HomePage() {
         files,
         previousState: runState,
         force: options?.force === true,
-        onStateChange: setRunState,
+        onStateChange: (next) => {
+          setRunState(next);
+          if (next.status === "running" && next.currentStep === "agent") {
+            runGenerationRef.current += 1;
+            setAiState({
+              enabled: false,
+              loading: false,
+              response: null,
+              errorMessage: null,
+            });
+          }
+        },
         onValidationError: setValidationError,
       });
     } finally {
       runningRef.current = false;
     }
+  }
+
+  async function handleToggleAi(enable: boolean) {
+    if (!enable) {
+      setAiState((prev) => ({
+        ...prev,
+        enabled: false,
+        loading: false,
+        errorMessage: null,
+      }));
+      return;
+    }
+
+    if (aiState.response) {
+      setAiState((prev) => ({
+        ...prev,
+        enabled: true,
+        loading: false,
+        errorMessage: null,
+      }));
+      return;
+    }
+
+    if (aiState.loading) {
+      return;
+    }
+
+    const gen = runGenerationRef.current;
+    setAiState({
+      enabled: true,
+      loading: true,
+      response: null,
+      errorMessage: null,
+    });
+
+    const result = await safeFetchJson<AiInsightReportResponse>(
+      "/api/insights/ai",
+      buildRequestBody(source, files)
+    );
+
+    if (runGenerationRef.current !== gen) {
+      return;
+    }
+
+    if (result.ok) {
+      setAiState({
+        enabled: true,
+        loading: false,
+        response: result.data,
+        errorMessage: null,
+      });
+    } else {
+      setAiState({
+        enabled: false,
+        loading: false,
+        response: null,
+        errorMessage: result.error.message,
+      });
+    }
+  }
+
+  function handleUseRuleBased() {
+    runGenerationRef.current += 1;
+    setAiState((prev) => ({
+      enabled: false,
+      loading: false,
+      response: prev.response,
+      errorMessage: null,
+    }));
   }
 
   const headerStatus = getHeaderStatusText(runState.status);
@@ -181,40 +287,33 @@ export default function HomePage() {
         )}
 
         {activeTab === "quality" && (
-          <PlaceholderTab
-            tabId="quality"
-            title="Chất lượng dữ liệu"
-            description="Đối soát tổng thể, lý do cách ly, chuẩn hóa đầu vào và kết quả Gate 1 / Gate 2."
+          <QualityTab
             runState={runState}
             onGoToData={() => setActiveTab("data")}
           />
         )}
 
         {activeTab === "eda" && (
-          <PlaceholderTab
-            tabId="eda"
-            title="Khám phá dữ liệu (EDA)"
-            description="Thống kê mô tả, phân phối doanh thu theo tháng, tương quan và các giả thuyết quan sát."
+          <EdaTab
             runState={runState}
             onGoToData={() => setActiveTab("data")}
           />
         )}
 
         {activeTab === "kpi" && (
-          <PlaceholderTab
-            tabId="kpi"
-            title="KPI & Chẩn đoán biến động"
-            description="Chỉ số KPI theo kỳ, phân rã chênh lệch doanh thu theo 4 chiều và phân tích tỷ lệ trả lại."
+          <KpiDiagnosisTab
             runState={runState}
+            aiState={aiState}
+            onToggleAi={(enable) => void handleToggleAi(enable)}
+            onUseRuleBased={handleUseRuleBased}
             onGoToData={() => setActiveTab("data")}
           />
         )}
 
         {activeTab === "agent" && (
-          <PlaceholderTab
-            tabId="agent"
-            title="Agent & Báo cáo"
-            description="Chi tiết 4 Skill của Agent, chốt kiểm tra, insight hành động và xuất báo cáo / CSV."
+          <AgentReportTab
+            source={source}
+            files={files}
             runState={runState}
             onGoToData={() => setActiveTab("data")}
           />

@@ -33,7 +33,9 @@
     "test:report_svg": "tsx tests/report_svg.test.ts",
     "test:report": "tsx tests/report.test.ts",
     "test:ui_logic": "tsx tests/ui_logic.test.ts",
-    "test:ui_flow": "tsx tests/ui_flow.test.ts"
+    "test:ui_flow": "tsx tests/ui_flow.test.ts",
+    "test:ui_downloads": "tsx tests/ui_downloads.test.ts",
+    "e2e:ui": "tsx scripts/e2e_ui.ts"
   },
   "dependencies": {
     "next": "^16.5.0",
@@ -44,6 +46,7 @@
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "playwright": "^1.65.2",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   }

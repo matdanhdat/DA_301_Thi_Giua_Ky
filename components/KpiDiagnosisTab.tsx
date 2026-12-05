@@ -1,0 +1,639 @@
+"use client";
+
+import {
+  fmtInt,
+  fmtNum,
+  fmtPct,
+  fmtPP,
+  fmtSignedPct,
+} from "../lib/ui/format";
+import type {
+  AttributionResult,
+  DecomposeDimension,
+  DecomposeResult,
+  KpiId,
+  KpiSummary,
+  ReturnDimension,
+  RunState,
+  SkillDiagnosisOutput,
+  SkillKpiOutput,
+} from "../lib/ui/types";
+
+export interface AiRewriteUiState {
+  enabled: boolean;
+  loading: boolean;
+  response: import("../lib/ui/types").AiInsightReportResponse | null;
+  errorMessage: string | null;
+}
+
+interface KpiDiagnosisTabProps {
+  runState: RunState;
+  aiState: AiRewriteUiState;
+  onToggleAi: (enable: boolean) => void;
+  onUseRuleBased: () => void;
+  onGoToData: () => void;
+}
+
+const DECOMP_ORDER: readonly { key: DecomposeDimension; label: string }[] = [
+  { key: "category", label: "Ngành hàng" },
+  { key: "channel", label: "Kênh" },
+  { key: "region", label: "Vùng" },
+  { key: "segment", label: "Phân khúc" },
+];
+
+const RETURN_ORDER: readonly { key: ReturnDimension; label: string }[] = [
+  { key: "category", label: "Ngành hàng" },
+  { key: "region", label: "Vùng" },
+  { key: "channel", label: "Kênh" },
+  { key: "segment", label: "Phân khúc" },
+  { key: "leadGroup", label: "Nhóm thời gian giao" },
+];
+
+function formatKpiValue(id: KpiId, summary: KpiSummary): string {
+  const val = summary[id];
+  if (val === null) {
+    return fmtPct(null);
+  }
+  if (id === "revenue" || id === "grossProfit" || id === "aov") {
+    return `${fmtInt(val)} VNĐ`;
+  }
+  return fmtPct(val);
+}
+
+function formatKpiChange(
+  id: KpiId,
+  q3: KpiSummary,
+  q4: KpiSummary
+): string {
+  const v3 = q3[id];
+  const v4 = q4[id];
+  if (v3 === null || v4 === null) {
+    return fmtPct(null);
+  }
+  if (id === "revenue" || id === "grossProfit") {
+    const diff = v4 - v3;
+    const pct = v3 === 0 ? null : diff / v3;
+    return `${fmtInt(diff)} VNĐ (${fmtSignedPct(pct)})`;
+  }
+  if (id === "aov") {
+    const pct = v3 === 0 ? null : (v4 - v3) / v3;
+    return fmtSignedPct(pct);
+  }
+  return fmtPP(v4 - v3);
+}
+
+function DecomposeCard({
+  label,
+  decomp,
+}: {
+  label: string;
+  decomp: DecomposeResult;
+}) {
+  return (
+    <div className="card">
+      <h3>Phân rã doanh thu Q3 → Q4 theo {label}</h3>
+      {!decomp.comparable && decomp.message && (
+        <div
+          className="notice-banner notice-banner--warn"
+          style={{ marginBottom: 10 }}
+        >
+          {decomp.message}
+        </div>
+      )}
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nhóm</th>
+              <th className="num">Q3 (VNĐ)</th>
+              <th className="num">Q4 (VNĐ)</th>
+              <th className="num">Chênh lệch (VNĐ)</th>
+              <th className="num">% thay đổi</th>
+              <th className="num">Tỷ trọng chênh lệch</th>
+            </tr>
+          </thead>
+          <tbody>
+            {decomp.groups.map((g) => (
+              <tr key={g.group}>
+                <td>
+                  <strong>{g.group}</strong>
+                </td>
+                <td className="num">{fmtInt(g.q3Revenue)}</td>
+                <td className="num">{fmtInt(g.q4Revenue)}</td>
+                <td className="num">{fmtInt(g.delta)}</td>
+                <td className="num">{fmtSignedPct(g.pctChange)}</td>
+                <td className="num">{fmtPct(g.shareOfTotalDelta)}</td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th>Tổng cộng</th>
+              <th className="num">{fmtInt(decomp.totalQ3)}</th>
+              <th className="num">{fmtInt(decomp.totalQ4)}</th>
+              <th className="num">{fmtInt(decomp.totalDelta)}</th>
+              <th className="num">{fmtSignedPct(decomp.pctChangeTotal)}</th>
+              <th className="num">
+                {decomp.totalDelta === 0 ? fmtPct(null) : fmtPct(1)}
+              </th>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function AttributionCard({
+  label,
+  attr,
+}: {
+  label: string;
+  attr: AttributionResult;
+}) {
+  return (
+    <div className="card">
+      <h3>Tỷ lệ trả lại &amp; kiểm định hai tỷ lệ theo {label}</h3>
+      {!attr.comparable && attr.message && (
+        <div
+          className="notice-banner notice-banner--warn"
+          style={{ marginBottom: 10 }}
+        >
+          {attr.message}
+        </div>
+      )}
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nhóm</th>
+              <th className="num">Q3</th>
+              <th className="num">Q4</th>
+              <th className="num">Đóng góp</th>
+              <th className="num">Hiệu ứng tỷ lệ</th>
+              <th className="num">Hiệu ứng cơ cấu</th>
+              <th className="num">p-value</th>
+              <th>Ý nghĩa 5%</th>
+            </tr>
+          </thead>
+          <tbody>
+            {attr.groups.map((g) => (
+              <tr key={g.group}>
+                <td>
+                  <strong>{g.group}</strong>
+                </td>
+                <td className="num">{fmtPct(g.r3)}</td>
+                <td className="num">{fmtPct(g.r4)}</td>
+                <td className="num">
+                  {fmtPP(
+                    g.contributionPP !== null ? g.contributionPP / 100 : null
+                  )}
+                </td>
+                <td className="num">
+                  {fmtPP(g.rateEffectPP !== null ? g.rateEffectPP / 100 : null)}
+                </td>
+                <td className="num">
+                  {fmtPP(g.mixEffectPP !== null ? g.mixEffectPP / 100 : null)}
+                </td>
+                <td className="num">{fmtNum(g.test.pValue, 4)}</td>
+                <td>
+                  <span
+                    className={
+                      g.significantAt5pct
+                        ? "badge badge-warn"
+                        : "badge badge-neutral"
+                    }
+                  >
+                    {g.significantAt5pct ? "Có" : "Không"}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+export function KpiDiagnosisTab({
+  runState,
+  aiState,
+  onToggleAi,
+  onUseRuleBased,
+  onGoToData,
+}: KpiDiagnosisTabProps) {
+  const agent = runState.agent;
+
+  if (!agent) {
+    if (runState.status === "stopped" && runState.stopInfo) {
+      return (
+        <section id="panel-kpi" role="tabpanel" aria-labelledby="tab-kpi">
+          <div className="card">
+            <h2>KPI &amp; Chẩn đoán biến động</h2>
+            <div className="notice-banner notice-banner--warn">
+              <p style={{ margin: "0 0 6px", fontWeight: 700 }}>
+                Agent dừng tại chốt kiểm tra (
+                <code>{runState.stopInfo.code}</code>)
+              </p>
+              <p style={{ margin: 0 }}>{runState.stopInfo.message}</p>
+            </div>
+            <div className="btn-row">
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={onGoToData}
+              >
+                Đi tới tab Dữ liệu
+              </button>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    return (
+      <section id="panel-kpi" role="tabpanel" aria-labelledby="tab-kpi">
+        <div className="card">
+          <h2>KPI &amp; Chẩn đoán biến động</h2>
+          <div className="notice-banner notice-banner--info">
+            Chạy Agent ở tab Dữ liệu để xem kết quả.
+          </div>
+          <div className="btn-row">
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={onGoToData}
+            >
+              Đi tới tab Dữ liệu
+            </button>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  const kpiStep = agent.steps.find((s) => s.skillId === "skill_kpi");
+  const diagStep = agent.steps.find((s) => s.skillId === "skill_diagnosis");
+  const kpiOutput = (kpiStep?.output as SkillKpiOutput | null) ?? null;
+  const diagOutput =
+    (diagStep?.output as SkillDiagnosisOutput | null) ?? null;
+
+  if (!kpiOutput || !diagOutput) {
+    return (
+      <section id="panel-kpi" role="tabpanel" aria-labelledby="tab-kpi">
+        <div className="card">
+          <h2>KPI &amp; Chẩn đoán biến động</h2>
+          {runState.stopInfo ? (
+            <div className="notice-banner notice-banner--warn">
+              <p style={{ margin: "0 0 6px", fontWeight: 700 }}>
+                Agent dừng tại chốt kiểm tra (
+                <code>{runState.stopInfo.code}</code>)
+              </p>
+              <p style={{ margin: 0 }}>{runState.stopInfo.message}</p>
+            </div>
+          ) : (
+            <div className="notice-banner notice-banner--info">
+              Chưa có dữ liệu KPI và chẩn đoán.
+            </div>
+          )}
+          <div className="btn-row">
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={onGoToData}
+            >
+              Đi tới tab Dữ liệu
+            </button>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  const { q3, q4, year2025 } = kpiOutput.kpis;
+  const baseAttr = diagOutput.attribution.category;
+
+  const activeAi =
+    aiState.enabled && aiState.response ? aiState.response : null;
+  const activeInsights = activeAi
+    ? activeAi.insights
+    : runState.insights?.insights ?? [];
+  const activeActions = activeAi
+    ? activeAi.actions
+    : runState.insights?.actions ?? [];
+
+  const naReasonsAll = [
+    ...q3.naReasons.map((r) => `Q3: ${r}`),
+    ...q4.naReasons.map((r) => `Q4: ${r}`),
+    ...year2025.naReasons.map((r) => `Cả năm 2025: ${r}`),
+  ];
+
+  return (
+    <section id="panel-kpi" role="tabpanel" aria-labelledby="tab-kpi">
+      <div className="card">
+        <h2>Chỉ số KPI theo kỳ (Q3, Q4 và Cả năm 2025)</h2>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Chỉ số KPI</th>
+                <th className="num">Q3</th>
+                <th className="num">Q4</th>
+                <th className="num">Cả năm 2025</th>
+                <th className="num">Thay đổi Q3 → Q4</th>
+              </tr>
+            </thead>
+            <tbody>
+              {kpiOutput.definitions.map((def) => (
+                <tr key={def.id}>
+                  <td>
+                    <strong>{def.name}</strong>
+                    <div className="muted" style={{ fontSize: "12.5px" }}>
+                      <code>{def.id}</code>
+                    </div>
+                  </td>
+                  <td className="num">{formatKpiValue(def.id, q3)}</td>
+                  <td className="num">{formatKpiValue(def.id, q4)}</td>
+                  <td className="num">{formatKpiValue(def.id, year2025)}</td>
+                  <td className="num">{formatKpiChange(def.id, q3, q4)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {naReasonsAll.length > 0 && (
+          <div
+            className="notice-banner notice-banner--warn"
+            style={{ marginTop: 12 }}
+          >
+            <strong>Giải thích chỉ số không tính được:</strong>
+            <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>
+              {naReasonsAll.map((reason, idx) => (
+                <li key={idx}>{reason}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+
+      <div className="card">
+        <h3>Tổng quan chẩn đoán biến động Q3 → Q4</h3>
+        <div className="summary-grid">
+          <div className="summary-box">
+            <div className="summary-label">Chênh lệch doanh thu Q3 → Q4</div>
+            <div className="summary-value">
+              {fmtInt(diagOutput.headlineFacts.totalDelta)} VNĐ
+            </div>
+            <div className="muted" style={{ fontSize: "12.5px", marginTop: 4 }}>
+              {fmtSignedPct(diagOutput.decomposition.category.pctChangeTotal)}
+            </div>
+          </div>
+          <div className="summary-box">
+            <div className="summary-label">Tỷ lệ trả lại (Q3 → Q4)</div>
+            <div className="summary-value">
+              {fmtPct(baseAttr.rate3)} → {fmtPct(baseAttr.rate4)}
+            </div>
+            <div className="muted" style={{ fontSize: "12.5px", marginTop: 4 }}>
+              {fmtPP(
+                baseAttr.deltaTotalPP !== null
+                  ? baseAttr.deltaTotalPP / 100
+                  : null
+              )}
+            </div>
+          </div>
+          <div className="summary-box">
+            <div className="summary-label">Kiểm định z tổng thể (p-value)</div>
+            <div className="summary-value">
+              {fmtNum(baseAttr.overallTest.pValue, 4)}
+            </div>
+            <div className="muted" style={{ fontSize: "12.5px", marginTop: 4 }}>
+              {baseAttr.overallTest.pValue !== null &&
+              baseAttr.overallTest.pValue < 0.05
+                ? "Đạt ý nghĩa thống kê 5%"
+                : "Chưa đạt ý nghĩa thống kê 5%"}
+            </div>
+          </div>
+        </div>
+        <div
+          className="notice-banner notice-banner--info"
+          style={{ marginTop: 12 }}
+        >
+          Mỗi chiều phân rã (ngành hàng, kênh, vùng, phân khúc) được tính và
+          đối soát độc lập; không cộng dồn chênh lệch giữa các chiều.
+        </div>
+      </div>
+
+      {DECOMP_ORDER.map(({ key, label }) => (
+        <DecomposeCard
+          key={key}
+          label={label}
+          decomp={diagOutput.decomposition[key]}
+        />
+      ))}
+
+      {RETURN_ORDER.map(({ key, label }) => (
+        <AttributionCard
+          key={key}
+          label={label}
+          attr={diagOutput.attribution[key]}
+        />
+      ))}
+
+      <div className="card">
+        <div className="ai-toolbar">
+          <div>
+            <h2 style={{ marginBottom: 4 }}>Insight &amp; Đề xuất hành động</h2>
+            <p className="muted" style={{ margin: 0, fontSize: "13.5px" }}>
+              Nguồn hiện tại:{" "}
+              <strong>
+                {activeAi?.generatedBy === "gemini"
+                  ? "AI diễn đạt lại (Gemini)"
+                  : "Bản phân tích theo luật (rule-based)"}
+              </strong>
+            </p>
+          </div>
+
+          <div className="ai-controls">
+            <label className="toggle-switch">
+              <input
+                type="checkbox"
+                checked={aiState.enabled}
+                disabled={aiState.loading}
+                onChange={(e) => onToggleAi(e.target.checked)}
+              />
+              <span>Dùng AI viết lại lời văn</span>
+            </label>
+
+            {(aiState.enabled || aiState.response !== null) && (
+              <button
+                type="button"
+                className="btn btn-secondary"
+                disabled={aiState.loading}
+                onClick={onUseRuleBased}
+              >
+                Dùng bản rule-based
+              </button>
+            )}
+          </div>
+        </div>
+
+        {aiState.loading && (
+          <div
+            className="notice-banner notice-banner--info"
+            style={{ marginTop: 12, display: "flex", alignItems: "center", gap: 10 }}
+          >
+            <span className="spinner" aria-hidden="true" />
+            <span>
+              Đang gọi Gemini viết lại lời văn và kiểm tra đối soát số liệu…
+            </span>
+          </div>
+        )}
+
+        {aiState.errorMessage && (
+          <div
+            className="notice-banner notice-banner--warn"
+            style={{ marginTop: 12 }}
+          >
+            <strong>Thông báo AI:</strong> {aiState.errorMessage}
+          </div>
+        )}
+
+        {activeAi && (
+          <div
+            className={`notice-banner ${
+              activeAi.ai.status === "used"
+                ? "notice-banner--ok"
+                : "notice-banner--warn"
+            }`}
+            style={{ marginTop: 12 }}
+          >
+            {activeAi.ai.status === "used" ? (
+              <>
+                <p style={{ margin: "0 0 6px", fontWeight: 700 }}>
+                  Trạng thái AI: Đã áp dụng (used) — mô hình{" "}
+                  <code>{activeAi.ai.model ?? "Gemini"}</code> (thử{" "}
+                  {fmtInt(activeAi.ai.attempts)} lần).
+                </p>
+                <p style={{ margin: 0 }}>
+                  <strong>Tóm tắt điều hành:</strong>{" "}
+                  {activeAi.executiveSummary}
+                </p>
+              </>
+            ) : activeAi.ai.status === "not_configured" ? (
+              <p style={{ margin: 0 }}>
+                <strong>Trạng thái AI:</strong> Chưa cấu hình khóa hoặc mô hình
+                Gemini (<code>not_configured</code>) — hệ thống tiếp tục hiển
+                thị đầy đủ bản phân tích theo luật (rule-based).
+              </p>
+            ) : activeAi.ai.status === "failed_fallback" ? (
+              <p style={{ margin: 0 }}>
+                <strong>Trạng thái AI:</strong> Không dùng được AI (
+                <code>failed_fallback</code>
+                {activeAi.ai.errorCode ? `, mã ${activeAi.ai.errorCode}` : ""}
+                ) — đã tự động giữ bản phân tích theo luật (rule-based).
+              </p>
+            ) : (
+              <p style={{ margin: 0 }}>
+                <strong>Trạng thái AI:</strong> Bỏ qua bước AI (
+                <code>skipped</code>) — giữ nguyên bản theo luật (rule-based).
+              </p>
+            )}
+          </div>
+        )}
+
+        {activeInsights.length === 0 ? (
+          <div
+            className="notice-banner notice-banner--info"
+            style={{ marginTop: 12 }}
+          >
+            Chưa có dữ liệu insight.
+          </div>
+        ) : (
+          <div style={{ marginTop: 14 }}>
+            {activeInsights.map((ins) => (
+              <article key={ins.id} className="insight-card">
+                <div className="insight-card-head">
+                  <span className="badge badge-neutral">
+                    {ins.id} — {ins.category}
+                  </span>
+                  {activeAi?.provenance?.insights[ins.id]?.headline ===
+                    "gemini" && (
+                    <span className="badge badge-ok">AI diễn đạt lại</span>
+                  )}
+                </div>
+                <h4 style={{ margin: "6px 0 6px", color: "var(--navy)" }}>
+                  {ins.headline}
+                </h4>
+                <p style={{ margin: "0 0 8px" }}>{ins.finding}</p>
+                {ins.evidence.length > 0 && (
+                  <ul style={{ margin: "0 0 8px", paddingLeft: 18 }}>
+                    {ins.evidence.map((ev, i) => (
+                      <li key={i}>{ev}</li>
+                    ))}
+                  </ul>
+                )}
+                <p style={{ margin: "0 0 6px" }}>
+                  <strong>Ý nghĩa nghiệp vụ:</strong> {ins.businessMeaning}
+                </p>
+                {ins.nextChecks.length > 0 && (
+                  <p style={{ margin: "0 0 6px" }}>
+                    <strong>Kiểm tra tiếp:</strong> {ins.nextChecks.join(" ")}
+                  </p>
+                )}
+                <p
+                  className="muted"
+                  style={{ margin: 0, fontSize: "13px" }}
+                >
+                  <strong>Giới hạn:</strong> {ins.limitation}
+                </p>
+              </article>
+            ))}
+          </div>
+        )}
+
+        {activeActions.length > 0 && (
+          <div style={{ marginTop: 16 }}>
+            <h3>Đề xuất hành động</h3>
+            {activeActions.map((act) => (
+              <article key={act.id} className="insight-card">
+                <div className="insight-card-head">
+                  <span className="badge badge-neutral">{act.id}</span>
+                  {activeAi?.provenance?.actions[act.id]?.title ===
+                    "gemini" && (
+                    <span className="badge badge-ok">AI diễn đạt lại</span>
+                  )}
+                </div>
+                <h4 style={{ margin: "6px 0 6px", color: "var(--navy)" }}>
+                  {act.title}
+                </h4>
+                <p style={{ margin: "0 0 6px", fontSize: "13.5px" }}>
+                  <strong>Đơn vị phụ trách:</strong> {act.owner} |{" "}
+                  <strong>Đối tượng:</strong> {act.audience}
+                </p>
+                <ul style={{ margin: "0 0 8px", paddingLeft: 18 }}>
+                  {act.how.map((stepText, idx) => (
+                    <li key={idx}>{stepText}</li>
+                  ))}
+                </ul>
+                {act.kpi.length > 0 && (
+                  <p style={{ margin: "0 0 6px", fontSize: "13.5px" }}>
+                    <strong>KPI theo dõi:</strong> {act.kpi.join("; ")}
+                  </p>
+                )}
+                <p
+                  className="muted"
+                  style={{ margin: 0, fontSize: "13px" }}
+                >
+                  <strong>Tham chiếu:</strong> {act.evidenceRefs.join(", ")} |{" "}
+                  <strong>Giới hạn:</strong> {act.limitation}
+                </p>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

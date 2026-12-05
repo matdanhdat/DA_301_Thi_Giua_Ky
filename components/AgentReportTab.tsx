@@ -1,0 +1,551 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import {
+  exportCsvSequential,
+  triggerBrowserDownload,
+} from "../lib/ui/csv_export";
+import { safeFetchGetJson, safeFetchText } from "../lib/ui/fetch_text";
+import { fmtInt } from "../lib/ui/format";
+import {
+  buildRequestBody,
+  type DataSourceMode,
+  type ExportFileType,
+  type UploadFileInput,
+} from "../lib/ui/request";
+import type {
+  RunState,
+  SkillDataPreparationOutput,
+  SkillsRegistryResponse,
+  StopRule,
+} from "../lib/ui/types";
+
+interface AgentReportTabProps {
+  source: DataSourceMode;
+  files: UploadFileInput[];
+  runState: RunState;
+  onGoToData: () => void;
+}
+
+const EXPORT_BUTTONS: readonly {
+  file: ExportFileType;
+  buttonLabel: string;
+  description: string;
+}[] = [
+  {
+    file: "clean",
+    buttonLabel: "Tải CSV 1: clean.csv",
+    description: "Dữ liệu giao dịch đã làm sạch và nối bảng",
+  },
+  {
+    file: "quarantine",
+    buttonLabel: "Tải CSV 2: quarantine.csv",
+    description: "Các dòng bị cách ly kèm lý do",
+  },
+  {
+    file: "duplicates",
+    buttonLabel: "Tải CSV 3: duplicates.csv",
+    description: "Các bản ghi trùng lặp đã loại",
+  },
+];
+
+function translateSkillStatus(status: string): {
+  label: string;
+  badgeClass: string;
+} {
+  switch (status) {
+    case "passed":
+      return { label: "Đạt", badgeClass: "badge badge-ok" };
+    case "warning":
+      return { label: "Có cảnh báo", badgeClass: "badge badge-warn" };
+    case "stopped":
+      return { label: "Dừng", badgeClass: "badge badge-warn" };
+    default:
+      return { label: "Bỏ qua", badgeClass: "badge badge-neutral" };
+  }
+}
+
+export function AgentReportTab({
+  source,
+  files,
+  runState,
+  onGoToData,
+}: AgentReportTabProps) {
+  const [stopRules, setStopRules] = useState<readonly StopRule[] | null>(null);
+  const [skillsError, setSkillsError] = useState<string | null>(null);
+
+  const [reportUseAi, setReportUseAi] = useState(false);
+  const [reportHtml, setReportHtml] = useState<string | null>(null);
+  const [reportKey, setReportKey] = useState<string | null>(null);
+  const [reportLoading, setReportLoading] = useState(false);
+  const [reportError, setReportError] = useState<string | null>(null);
+
+  const [exportingFile, setExportingFile] = useState<ExportFileType | null>(
+    null
+  );
+  const [exportProgress, setExportProgress] = useState<string | null>(null);
+  const [exportNotice, setExportNotice] = useState<{
+    type: "ok" | "warn" | "error";
+    message: string;
+  } | null>(null);
+  const exportAbortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void safeFetchGetJson<SkillsRegistryResponse>("/api/agent/skills").then(
+      (res) => {
+        if (!active) return;
+        if (res.ok) {
+          setStopRules(res.data.stopRules);
+          setSkillsError(null);
+        } else {
+          setSkillsError(res.error.message);
+        }
+      }
+    );
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Reset cached report HTML when input run changes
+  const currentRunSignature = `${runState.inputKey ?? ""}:${reportUseAi ? "ai" : "rules"}`;
+  useEffect(() => {
+    if (reportKey !== null && reportKey !== currentRunSignature) {
+      setReportHtml(null);
+      setReportError(null);
+    }
+  }, [currentRunSignature, reportKey]);
+
+  // Abort in-flight CSV export on unmount
+  useEffect(() => {
+    return () => {
+      exportAbortRef.current?.abort();
+    };
+  }, []);
+
+  const agent = runState.agent;
+
+  if (!agent) {
+    if (runState.status === "stopped" && runState.stopInfo) {
+      return (
+        <section
+          id="panel-agent"
+          role="tabpanel"
+          aria-labelledby="tab-agent"
+        >
+          <div className="card">
+            <h2>Agent &amp; Báo cáo</h2>
+            <div className="notice-banner notice-banner--warn">
+              <p style={{ margin: "0 0 6px", fontWeight: 700 }}>
+                Agent dừng tại chốt kiểm tra (
+                <code>{runState.stopInfo.code}</code>)
+              </p>
+              <p style={{ margin: 0 }}>{runState.stopInfo.message}</p>
+            </div>
+            <div className="btn-row">
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={onGoToData}
+              >
+                Đi tới tab Dữ liệu
+              </button>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    return (
+      <section id="panel-agent" role="tabpanel" aria-labelledby="tab-agent">
+        <div className="card">
+          <h2>Agent &amp; Báo cáo</h2>
+          <div className="notice-banner notice-banner--info">
+            Chạy Agent ở tab Dữ liệu để xem kết quả.
+          </div>
+          <div className="btn-row">
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={onGoToData}
+            >
+              Đi tới tab Dữ liệu
+            </button>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  const prepStep = agent.steps.find(
+    (s) => s.skillId === "skill_data_preparation"
+  );
+  const prep = (prepStep?.output as SkillDataPreparationOutput | null) ?? null;
+
+  function getEstimatedRows(fileType: ExportFileType): number | null {
+    if (!prep) return null;
+    if (fileType === "clean") return prep.reconciliation.clean;
+    if (fileType === "quarantine") return prep.reconciliation.quarantine;
+    return prep.reconciliation.duplicates;
+  }
+
+  async function handleGenerateReport(triggerDownload: boolean) {
+    if (reportLoading) return;
+    if (
+      triggerDownload &&
+      reportHtml &&
+      reportKey === currentRunSignature
+    ) {
+      const dateStr = (runState.insights?.generatedAt ?? agent?.endedAt ?? "")
+        .slice(0, 10)
+        .replace(/-/g, "");
+      const filename = dateStr
+        ? `bao_cao_dong_xanh_${dateStr}.html`
+        : "bao_cao_dong_xanh.html";
+      triggerBrowserDownload(
+        reportHtml,
+        filename,
+        "text/html;charset=utf-8"
+      );
+      return;
+    }
+
+    setReportLoading(true);
+    setReportError(null);
+
+    try {
+      const body = buildRequestBody(source, files, {
+        useAi: reportUseAi,
+        download: triggerDownload,
+      });
+      const res = await safeFetchText("/api/report", body);
+      if (!res.ok) {
+        setReportError(res.error.message);
+        return;
+      }
+
+      setReportHtml(res.data);
+      setReportKey(currentRunSignature);
+
+      if (triggerDownload) {
+        const dateStr = (runState.insights?.generatedAt ?? agent?.endedAt ?? "")
+          .slice(0, 10)
+          .replace(/-/g, "");
+        const filename = dateStr
+          ? `bao_cao_dong_xanh_${dateStr}.html`
+          : "bao_cao_dong_xanh.html";
+        triggerBrowserDownload(
+          res.data,
+          filename,
+          "text/html;charset=utf-8"
+        );
+      }
+    } finally {
+      setReportLoading(false);
+    }
+  }
+
+  async function handleExportCsv(targetFile: ExportFileType) {
+    if (exportingFile !== null) return;
+    const controller = new AbortController();
+    exportAbortRef.current = controller;
+    setExportingFile(targetFile);
+    setExportNotice(null);
+    setExportProgress(`Đang xuất CSV (vài giây)…`);
+
+    try {
+      const outcome = await exportCsvSequential({
+        source,
+        files,
+        targetFile,
+        signal: controller.signal,
+        estimatedTotalRows: getEstimatedRows(targetFile),
+        onProgress: (msg) => setExportProgress(`Đang xuất CSV (vài giây)… ${msg}`),
+      });
+
+      if (!outcome.ok) {
+        setExportNotice({
+          type: outcome.aborted ? "warn" : "error",
+          message: outcome.message,
+        });
+        return;
+      }
+
+      triggerBrowserDownload(
+        outcome.csvText,
+        outcome.filename,
+        "text/csv;charset=utf-8"
+      );
+      setExportNotice({
+        type: "ok",
+        message: `Đã ghép và tải xuống ${outcome.filename}: ${fmtInt(outcome.dataRows)} dòng dữ liệu (khớp ${fmtInt(outcome.expectedRows)} dòng từ ${fmtInt(outcome.partsFetched)} phần).`,
+      });
+    } finally {
+      if (exportAbortRef.current === controller) {
+        exportAbortRef.current = null;
+      }
+      setExportingFile(null);
+      setExportProgress(null);
+    }
+  }
+
+  return (
+    <section id="panel-agent" role="tabpanel" aria-labelledby="tab-agent">
+      <div className="card">
+        <h2>Chuỗi 4 Skill của Agent</h2>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Skill</th>
+                <th>Mã</th>
+                <th>Trạng thái</th>
+                <th className="num">Thời gian</th>
+              </tr>
+            </thead>
+            <tbody>
+              {agent.steps.map((step) => {
+                const st = translateSkillStatus(step.status);
+                return (
+                  <tr key={step.skillId}>
+                    <td>
+                      <strong>{step.skillName}</strong>
+                    </td>
+                    <td>
+                      <code>{step.skillId}</code>
+                    </td>
+                    <td>
+                      <span className={st.badgeClass}>{st.label}</span>
+                    </td>
+                    <td className="num">{fmtInt(step.durationMs)} ms</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="card">
+        <h3>Các chốt kiểm tra (Checkpoints)</h3>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Mã chốt</th>
+                <th>Skill</th>
+                <th>Mức độ</th>
+                <th>Kết quả</th>
+                <th>Chi tiết</th>
+              </tr>
+            </thead>
+            <tbody>
+              {agent.checkpoints.map((cp) => (
+                <tr key={cp.id}>
+                  <td>
+                    <code>{cp.id}</code>
+                  </td>
+                  <td>
+                    <code>{cp.step}</code>
+                  </td>
+                  <td>{cp.severity}</td>
+                  <td>
+                    <span
+                      className={
+                        cp.passed ? "badge badge-ok" : "badge badge-err"
+                      }
+                    >
+                      {cp.passed ? "Đạt" : "Không đạt"}
+                    </span>
+                  </td>
+                  <td>{cp.detail}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="card">
+        <h3>Quy tắc dừng / tiếp tục (Stop Rules từ hệ thống)</h3>
+        {skillsError ? (
+          <div className="notice-banner notice-banner--warn">{skillsError}</div>
+        ) : !stopRules ? (
+          <p className="muted">Đang tải danh sách quy tắc…</p>
+        ) : (
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mã chốt</th>
+                  <th>Skill</th>
+                  <th>Hành động</th>
+                  <th>Điều kiện</th>
+                </tr>
+              </thead>
+              <tbody>
+                {stopRules.map((rule) => (
+                  <tr key={rule.checkId}>
+                    <td>
+                      <code>{rule.checkId}</code>
+                    </td>
+                    <td>{rule.skillName}</td>
+                    <td>
+                      <span
+                        className={
+                          rule.action === "STOP"
+                            ? "badge badge-err"
+                            : "badge badge-ok"
+                        }
+                      >
+                        {rule.action}
+                      </span>
+                    </td>
+                    <td>{rule.condition}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      <div className="card">
+        <h3>Xuất dữ liệu CSV</h3>
+        <p className="muted" style={{ marginTop: 0 }}>
+          Mỗi tệp xuất có thể gồm nhiều phần (tối đa 15.000 dòng/phần) và được
+          tải tuần tự rồi ghép hoàn chỉnh thành 1 tệp UTF-8 BOM duy nhất trước
+          khi tải xuống.
+        </p>
+
+        <div className="btn-row">
+          {EXPORT_BUTTONS.map((btn) => (
+            <button
+              key={btn.file}
+              type="button"
+              className="btn btn-secondary"
+              disabled={exportingFile !== null}
+              title={btn.description}
+              onClick={() => void handleExportCsv(btn.file)}
+            >
+              {exportingFile === btn.file && (
+                <span className="spinner" aria-hidden="true" />
+              )}
+              <span>{btn.buttonLabel}</span>
+            </button>
+          ))}
+
+          {exportingFile !== null && (
+            <button
+              type="button"
+              className="btn-danger-ghost"
+              onClick={() => exportAbortRef.current?.abort()}
+            >
+              Huỷ
+            </button>
+          )}
+        </div>
+
+        {exportProgress && (
+          <div
+            className="notice-banner notice-banner--info"
+            style={{
+              marginTop: 12,
+              display: "flex",
+              alignItems: "center",
+              gap: 10,
+            }}
+            aria-live="polite"
+          >
+            <span className="spinner" aria-hidden="true" />
+            <span>{exportProgress}</span>
+          </div>
+        )}
+
+        {exportNotice && (
+          <div
+            className={`notice-banner ${
+              exportNotice.type === "ok"
+                ? "notice-banner--ok"
+                : exportNotice.type === "warn"
+                  ? "notice-banner--warn"
+                  : "notice-banner--error"
+            }`}
+            role={exportNotice.type === "error" ? "alert" : undefined}
+            style={{ marginTop: 12 }}
+          >
+            {exportNotice.message}
+          </div>
+        )}
+      </div>
+
+      <div className="card">
+        <h3>Báo cáo HTML đầy đủ</h3>
+        <p className="muted" style={{ marginTop: 0 }}>
+          Báo cáo độc lập gồm 12 biểu đồ SVG và 8 mục kiểm toán. Xem trực tiếp
+          trong khung an toàn (<code>sandbox=&quot;&quot;</code>) hoặc tải tệp HTML về
+          máy.
+        </p>
+
+        <div className="btn-row" style={{ marginTop: 8 }}>
+          <label className="toggle-switch">
+            <input
+              type="checkbox"
+              checked={reportUseAi}
+              disabled={reportLoading}
+              onChange={(e) => setReportUseAi(e.target.checked)}
+            />
+            <span>Dùng AI viết lại lời văn trong báo cáo</span>
+          </label>
+        </div>
+
+        <div className="btn-row">
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={reportLoading}
+            onClick={() => void handleGenerateReport(false)}
+          >
+            {reportLoading && (
+              <span className="spinner spinner--light" aria-hidden="true" />
+            )}
+            <span>
+              {reportLoading ? "Đang tạo báo cáo..." : "Xem báo cáo HTML"}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            className="btn btn-secondary"
+            disabled={reportLoading}
+            onClick={() => void handleGenerateReport(true)}
+          >
+            Tải báo cáo HTML
+          </button>
+        </div>
+
+        {reportError && (
+          <div
+            className="notice-banner notice-banner--error"
+            role="alert"
+            style={{ marginTop: 12 }}
+          >
+            {reportError}
+          </div>
+        )}
+
+        {reportHtml && (
+          <div style={{ marginTop: 14 }}>
+            <iframe
+              title="Báo cáo phân tích Đồng Xanh"
+              srcDoc={reportHtml}
+              sandbox=""
+              className="report-iframe"
+            />
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
