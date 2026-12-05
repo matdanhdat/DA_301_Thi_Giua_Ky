@@ -49,7 +49,7 @@ function normalizeDecimalForScaled(raw: string | number): string {
   return s;
 }
 
-function decimalsEqualExact(a: string | number, b: string | number): boolean {
+export function decimalsEqualExact(a: string | number, b: string | number): boolean {
   const sa = parseDecimalToScaled(normalizeDecimalForScaled(a));
   const sb = parseDecimalToScaled(normalizeDecimalForScaled(b));
   const maxScale = Math.max(sa.scale, sb.scale);

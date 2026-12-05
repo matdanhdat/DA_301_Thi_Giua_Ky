@@ -18,7 +18,10 @@
     "test:stats": "tsx tests/stats.test.ts",
     "test:attribution": "tsx tests/attribution.test.ts",
     "test:eda": "tsx tests/eda.test.ts",
-    "test:replay": "tsx tests/replay.test.ts"
+    "test:replay": "tsx tests/replay.test.ts",
+    "test:replay_guard": "tsx tests/replay_guard.test.ts",
+    "test:independent": "tsx tests/independent.test.ts",
+    "evidence": "tsx scripts/evidence.ts"
   },
   "dependencies": {
     "next": "^16.5.0",
