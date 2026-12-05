@@ -28,7 +28,10 @@
     "test:drivers": "tsx tests/drivers.test.ts",
     "test:insights": "tsx tests/insights.test.ts",
     "test:ai_validate": "tsx tests/ai_validate.test.ts",
-    "test:ai_insight": "tsx tests/ai_insight.test.ts"
+    "test:ai_insight": "tsx tests/ai_insight.test.ts",
+    "report:sample": "tsx scripts/gen_sample_report.ts",
+    "test:report_svg": "tsx tests/report_svg.test.ts",
+    "test:report": "tsx tests/report.test.ts"
   },
   "dependencies": {
     "next": "^16.5.0",

@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Báo cáo phân tích Q3 so với Q4 năm 2025 — SỮA ĐỒNG XANH</title>
+<style>
+:root {
+  color-scheme: light;
+  --navy: #0F294A;
+  --blue: #134287;
+  --light: #5B9BD5;
+  --green: #1E7E48;
+  --orange: #D9531E;
+  --gray: #6B7280;
+  --grid: #E5E7EB;
+  --bg: #FFFFFF;
+  --surface: #F8FAFC;
+  --text: #111827;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  line-height: 1.55;
+  font-size: 14px;
+}
+.container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 20px 18px 40px;
+}
+.report-header {
+  border-bottom: 3px solid var(--navy);
+  padding-bottom: 16px;
+  margin-bottom: 18px;
+}
+.brand-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.brand-tag {
+  background: var(--navy);
+  color: #FFFFFF;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+.mock-banner {
+  background: #FFF7ED;
+  border: 1px solid var(--orange);
+  color: #7C2D12;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-weight: 600;
+  margin-top: 10px;
+  font-size: 13px;
+}
+h1 {
+  color: var(--navy);
+  margin: 10px 0 8px;
+  font-size: 22px;
+  line-height: 1.3;
+}
+h2 {
+  color: var(--navy);
+  border-left: 4px solid var(--blue);
+  padding-left: 10px;
+  margin: 28px 0 12px;
+  font-size: 18px;
+}
+h3 {
+  color: var(--navy);
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+h4 {
+  color: var(--blue);
+  margin: 16px 0 8px;
+  font-size: 14px;
+}
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 18px;
+  background: var(--surface);
+  border: 1px solid var(--grid);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-top: 10px;
+  font-size: 13px;
+}
+.meta-item { margin: 0; }
+.report-nav {
+  position: sticky;
+  top: 0;
+  background: #FFFFFF;
+  border-bottom: 1px solid var(--grid);
+  padding: 8px 0;
+  margin-bottom: 16px;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.report-nav a {
+  text-decoration: none;
+  color: var(--navy);
+  background: var(--surface);
+  border: 1px solid var(--grid);
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.card {
+  background: #FFFFFF;
+  border: 1px solid var(--grid);
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.kpi-card {
+  border-top: 3px solid var(--blue);
+  background: var(--surface);
+}
+.kpi-name { font-weight: 700; color: var(--navy); font-size: 13.5px; margin-bottom: 6px; }
+.kpi-vals { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.kpi-meta { font-size: 12.5px; color: var(--gray); margin-bottom: 4px; }
+.kpi-formula { font-size: 11.5px; color: var(--gray); border-top: 1px dashed var(--grid); padding-top: 6px; margin-top: 6px; }
+.progress-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.progress-row {
+  background: var(--surface);
+  border: 1px solid var(--grid);
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+.progress-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+.progress-track {
+  height: 10px;
+  background: var(--grid);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.progress-fill { height: 100%; border-radius: 999px; }
+.chart-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+.chart-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.chart-code {
+  background: var(--navy);
+  color: #FFFFFF;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+.chart-question {
+  font-size: 13px;
+  color: #374151;
+  margin: 0 0 10px;
+}
+.chart-wrap {
+  border: 1px solid var(--grid);
+  border-radius: 6px;
+  padding: 8px;
+  background: #FFFFFF;
+}
+.data-details { margin-top: 10px; }
+.data-details summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--blue);
+  font-size: 13px;
+}
+.table-wrap {
+  overflow-x: auto;
+  margin-top: 8px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+th, td {
+  border: 1px solid var(--grid);
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+th {
+  background: var(--surface);
+  color: var(--navy);
+  font-weight: 700;
+}
+td.num, th.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.notice-box {
+  background: var(--surface);
+  border: 1px solid var(--grid);
+  border-left: 4px solid var(--blue);
+  padding: 12px 14px;
+  border-radius: 6px;
+  margin: 10px 0;
+}
+.notice-warn {
+  background: #FFF7ED;
+  border-color: #FED7AA;
+  border-left-color: var(--orange);
+  color: #7C2D12;
+}
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  margin-left: 6px;
+}
+.badge-rule { background: #E5E7EB; color: #1F2937; }
+.badge-ai { background: #DBEAFE; color: var(--blue); }
+.badge-ok { background: #DCFCE7; color: var(--green); }
+.badge-fail { background: #FFEDD5; color: var(--orange); }
+.insight-card { border-left: 4px solid var(--navy); }
+.action-card { border-left: 4px solid var(--green); }
+.report-footer {
+  margin-top: 32px;
+  padding-top: 14px;
+  border-top: 1px solid var(--grid);
+  color: var(--gray);
+  font-size: 13px;
+  text-align: center;
+}
+@media (max-width: 720px) {
+  .meta-grid, .kpi-grid, .progress-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media print {
+  nav.report-nav { display: none; }
+  .card, .kpi-card, .chart-card, .insight-card, .action-card {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .container { padding: 0; max-width: 100%; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+<header class="report-header">
+<div class="brand-row"><span class="brand-tag">SỮA ĐỒNG XANH</span><span class="badge badge-ok">Đạt 13/13 chốt</span></div>
+<h1>BÁO CÁO PHÂN TÍCH DOANH THU VÀ HÀNG TRẢ LẠI: QUÝ III SO VỚI QUÝ IV NĂM 2025</h1>
+<div class="mock-banner">Dữ liệu giả lập phục vụ thi, không dùng làm thông tin thực tế về doanh nghiệp.</div>
+<div class="meta-grid">
+<p class="meta-item"><strong>Nguồn dữ liệu:</strong> Dữ liệu có sẵn De_03 (source_A.csv, source_B.csv)</p>
+<p class="meta-item"><strong>Người lập:</strong> Data Analytics Agent (DA301, Đề 03)</p>
+<p class="meta-item"><strong>Thời điểm tạo (UTC):</strong> 2026-12-05T14:00:07.128Z</p>
+<p class="meta-item"><strong>Mã chạy:</strong> <code>c181a3b5-6226-4347-83b0-5e6acf860670</code></p>
+<p class="meta-item"><strong>Trạng thái kiểm tra:</strong> Đạt 13/13 chốt</p>
+<p class="meta-item"><strong>Khả dụng so sánh Q3/Q4:</strong> Đủ dữ liệu hai quý</p>
+</div>
+
+</header>
+<nav class="report-nav" aria-label="Điều hướng mục báo cáo">
+<a href="#tong-quan">Tổng quan</a>
+<a href="#doanh-thu">Doanh thu</a>
+<a href="#hieu-qua">Hiệu quả &amp; Nhân tố</a>
+<a href="#tra-lai">Trả lại</a>
+<a href="#thong-ke">Thống kê EDA</a>
+<a href="#insight">Insight &amp; Hành động</a>
+<a href="#du-lieu">Chất lượng dữ liệu</a>
+<a href="#phuong-phap">Phương pháp</a>
+</nav>
+<main>
+<section id="tong-quan">
+<h2>1. Tổng quan điều hành &amp; Chỉ số KPI</h2>
+<div class="card"><h3>Tóm tắt điều hành <span class="badge badge-rule">Diễn đạt theo luật</span></h3><p>Doanh thu Q4 giảm 14,16% so với Q3; mức giảm tập trung ở ngành hàng FRESH_MILK và kênh DIRECT. Kênh DIRECT có tỷ lệ hủy đơn tăng mạnh nhất (6,10% → 15,02%) và chiết khấu trung bình thay đổi cùng kỳ. Tỷ lệ trả lại gần như không đổi (5,04% → 5,30%) và không nhóm nào giải thích được thay đổi.</p></div>
+<div class="kpi-grid"><article class="card kpi-card">
+        <div class="kpi-name">Tổng doanh thu ghi nhận</div>
+        <div class="kpi-vals">Q3: 8.489.471.127 VNĐ → Q4: 7.287.347.118 VNĐ</div>
+        <div class="kpi-meta">Thay đổi: <strong>-14,16%</strong></div>
+        <div class="kpi-meta">Cả năm 2025: <strong>32.418.510.810 VNĐ</strong></div>
+        <div class="kpi-formula">SUM(r), với r = ROUND_HALF_UP(quantity × unit_price × (1 − discount_rate)) trên giao dịch COMPLETED, ngược lại r = 0</div>
+      </article>
+<article class="card kpi-card">
+        <div class="kpi-name">Tổng lợi nhuận gộp</div>
+        <div class="kpi-vals">Q3: 2.480.329.004 VNĐ → Q4: 1.801.530.424 VNĐ</div>
+        <div class="kpi-meta">Thay đổi: <strong>-27,37%</strong></div>
+        <div class="kpi-meta">Cả năm 2025: <strong>9.134.611.616 VNĐ</strong></div>
+        <div class="kpi-formula">SUM(g), g = r − c, c = quantity × unit_cost trên giao dịch COMPLETED, ngược lại c = 0</div>
+      </article>
+<article class="card kpi-card">
+        <div class="kpi-name">Biên lợi nhuận gộp</div>
+        <div class="kpi-vals">Q3: 29,22% → Q4: 24,72%</div>
+        <div class="kpi-meta">Thay đổi: <strong>-4,50 điểm phần trăm</strong></div>
+        <div class="kpi-meta">Cả năm 2025: <strong>28,18%</strong></div>
+        <div class="kpi-formula">SUM(g) / SUM(r)</div>
+      </article>
+<article class="card kpi-card">
+        <div class="kpi-name">Giá trị giao dịch hoàn tất bình quân</div>
+        <div class="kpi-vals">Q3: 828.080 VNĐ → Q4: 754.462 VNĐ</div>
+        <div class="kpi-meta">Thay đổi: <strong>-8,89%</strong></div>
+        <div class="kpi-meta">Cả năm 2025: <strong>812.901 VNĐ</strong></div>
+        <div class="kpi-formula">SUM(r) / COUNT(COMPLETED)</div>
+      </article>
+<article class="card kpi-card">
+        <div class="kpi-name">Tỷ lệ hoàn thành chỉ tiêu</div>
+        <div class="kpi-vals">Q3: 96,72% → Q4: 95,88%</div>
+        <div class="kpi-meta">Thay đổi: <strong>-0,84 điểm phần trăm</strong></div>
+        <div class="kpi-meta">Cả năm 2025: <strong>95,95%</strong></div>
+        <div class="kpi-formula">SUM(r) / SUM(revenue_target) tại cấp (tháng, chi nhánh)</div>
+      </article>
+<article class="card kpi-card">
+        <div class="kpi-name">Tỷ lệ trả lại</div>
+        <div class="kpi-vals">Q3: 5,04% → Q4: 5,30%</div>
+        <div class="kpi-meta">Thay đổi: <strong>+0,27 điểm phần trăm</strong></div>
+        <div class="kpi-meta">Cả năm 2025: <strong>5,25%</strong></div>
+        <div class="kpi-formula">RETURNED / (COMPLETED + RETURNED)</div>
+      </article></div>
+<div class="progress-grid">
+    <div class="progress-row"><div class="progress-head"><span>Hoàn thành chỉ tiêu Q3</span><strong>96,72%</strong></div><div class="progress-track"><div class="progress-fill" style="width:96.7%;background:#134287"></div></div></div>
+    <div class="progress-row"><div class="progress-head"><span>Hoàn thành chỉ tiêu Q4</span><strong>95,88%</strong></div><div class="progress-track"><div class="progress-fill" style="width:95.9%;background:#134287"></div></div></div>
+    <div class="progress-row"><div class="progress-head"><span>Hoàn thành chỉ tiêu cả năm 2025</span><strong>95,95%</strong></div><div class="progress-track"><div class="progress-fill" style="width:95.9%;background:#134287"></div></div></div>
+  </div>
+<article class="card chart-card">
+<div class="chart-header"><span class="chart-code">C1</span><h3>Tổng doanh thu ghi nhận Q3 so với Q4 năm 2025</h3></div>
+<p class="chart-question"><strong>Câu hỏi phân tích:</strong> Tổng quy mô doanh thu ghi nhận thay đổi bao nhiêu giữa Q3 và Q4?</p>
+<div class="chart-wrap"><svg viewBox="0 0 760 360" role="img" aria-labelledby="svg-col-7gm3mc-t svg-col-7gm3mc-d" font-family="inherit" style="width:100%;height:auto;display:block;font-family:inherit"><title id="svg-col-7gm3mc-t">So sánh tổng doanh thu ghi nhận Q3 và Q4 năm 2025</title><desc id="svg-col-7gm3mc-d">Biểu đồ cột tổng doanh thu Q3 và Q4 tính bằng tỷ VNĐ</desc><text x="78" y="20" font-size="11" fill="#6B7280" font-family="inherit">Doanh thu (tỷ VNĐ)</text><rect x="78" y="29" width="11" height="11" rx="2" fill="#134287"/><text x="94" y="38" font-size="11" fill="#1F2937" font-family="inherit">Q3 2025</text><rect x="162" y="29" width="11" height="11" rx="2" fill="#5B9BD5"/><text x="178" y="38" font-size="11" fill="#1F2937" font-family="inherit">Q4 2025</text><line x1="78" y1="304.0" x2="736" y2="304.0" stroke="#9CA3AF" stroke-width="1.2"/><text x="70" y="308.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">0,00</text><line x1="78" y1="242.0" x2="736" y2="242.0" stroke="#E5E7EB" stroke-width="1"/><text x="70" y="246.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">2,50</text><line x1="78" y1="180.0" x2="736" y2="180.0" stroke="#E5E7EB" stroke-width="1"/><text x="70" y="184.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">5,01</text><line x1="78" y1="118.0" x2="736" y2="118.0" stroke="#E5E7EB" stroke-width="1"/><text x="70" y="122.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">7,51</text><line x1="78" y1="56.0" x2="736" y2="56.0" stroke="#E5E7EB" stroke-width="1"/><text x="70" y="60.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">10,02</text><line x1="78" y1="304.0" x2="736" y2="304.0" stroke="#9CA3AF" stroke-width="1.2"/><text x="407.0" y="340" text-anchor="middle" font-size="11.5" font-weight="600" fill="#111827" font-family="inherit">Doanh thu ghi nhận</text><rect x="349.0" y="93.8" width="55.0" height="210.2" rx="3" fill="#134287"/><text x="376.5" y="87.8" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">8,49</text><text x="437.5" y="298.0" text-anchor="middle" font-size="10.5" fill="#6B7280" font-family="inherit">n/a</text></svg></div>
+<details class="data-details"><summary>Xem bảng số liệu</summary><div class="table-wrap"><table><thead><tr><th>Kỳ</th><th class="num">Doanh thu (VNĐ)</th><th class="num">Tỷ VNĐ</th></tr></thead><tbody>
+          <tr><td>Q3 2025</td><td class="num">8.489.471.127</td><td class="num">8,49</td></tr>
+          <tr><td>Q4 2025</td><td class="num">7.287.347.118</td><td class="num">7,29</td></tr>
+          <tr><td>Chênh lệch Q3 → Q4</td><td class="num">-1.202.124.009</td><td class="num">-14,16%</td></tr>
+        </tbody></table></div></details>
+</article>
+</section>
+<section id="doanh-thu">
+<h2>2. Phân tích biến động doanh thu Q3 → Q4</h2>
+<p class="kpi-meta">Lưu ý: mỗi chiều được phân rã riêng, không cộng các chiều với nhau.</p>
+<article class="card chart-card">
+<div class="chart-header"><span class="chart-code">C2</span><h3>Doanh thu theo 12 tháng năm 2025</h3></div>
+<p class="chart-question"><strong>Câu hỏi phân tích:</strong> Xu hướng doanh thu qua 12 tháng năm 2025 biến động vào giai đoạn nào?</p>
+<div class="chart-wrap"><svg viewBox="0 0 820 350" role="img" aria-labelledby="svg-line-1pbu7pv-t svg-line-1pbu7pv-d" font-family="inherit" style="width:100%;height:auto;display:block;font-family:inherit"><title id="svg-line-1pbu7pv-t">Doanh thu COMPLETED theo 12 tháng năm 2025</title><desc id="svg-line-1pbu7pv-d">Diễn biến doanh thu theo từng tháng năm 2025 tính bằng tỷ VNĐ</desc><text x="74" y="20" font-size="11" fill="#6B7280" font-family="inherit">Doanh thu (tỷ VNĐ)</text><line x1="74" y1="290.0" x2="790" y2="290.0" stroke="#9CA3AF" stroke-width="1.2"/><text x="66" y="294.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">0,00</text><line x1="74" y1="228.5" x2="790" y2="228.5" stroke="#E5E7EB" stroke-width="1"/><text x="66" y="232.5" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">0,88</text><line x1="74" y1="167.0" x2="790" y2="167.0" stroke="#E5E7EB" stroke-width="1"/><text x="66" y="171.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">1,75</text><line x1="74" y1="105.5" x2="790" y2="105.5" stroke="#E5E7EB" stroke-width="1"/><text x="66" y="109.5" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">2,63</text><line x1="74" y1="44.0" x2="790" y2="44.0" stroke="#E5E7EB" stroke-width="1"/><text x="66" y="48.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">3,51</text><polyline fill="none" stroke="#134287" stroke-width="2.5" stroke-linejoin="round" points="74.0,94.6 139.1,109.4 204.2,81.5 269.3,97.7 334.4,96.0 399.5,94.4 464.5,94.9 529.6,86.4 594.7,93.7 659.8,118.4 724.9,117.9 790.0,123.0"/><text x="74.0" y="330" text-anchor="middle" font-size="10.5" fill="#111827" font-family="inherit">2025-01</text><circle cx="74.0" cy="94.6" r="4.5" fill="#0F294A" stroke="#FFFFFF" stroke-width="1.5"/><text x="74.0" y="84.6" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0F294A" font-family="inherit">2,79</text><text x="139.1" y="330" text-anchor="middle" font-size="10.5" fill="#111827" font-family="inherit">2025-02</text><circle cx="139.1" cy="109.4" r="4.5" fill="#0F294A" stroke="#FFFFFF" stroke-width="1.5"/><text x="139.1" y="127.4" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0F294A" font-family="inherit">2,58</text><text x="204.2" y="330" text-anchor="middle" font-size="10.5" fill="#111827" font-family="inherit">2025-03</text><circle cx="204.2" cy="81.5" r="4.5" fill="#0F294A" stroke="#FFFFFF" stroke-width="1.5"/><text x="204.2" y="71.5" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0F294A" font-family="inherit">2,97</text><text x="269.3" y="330" text-anchor="middle" font-size="10.5" fill="#111827" font-family="inherit">2025-04</text><circle cx="269.3" cy="97.7" r="4.5" fill="#0F294A" stroke="#FFFFFF" stroke-width="1.5"/><text x="269.3" y="115.7" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0F294A" font-family="inherit">2,74</text><text x="334.4" y="330" text-anchor="middle" font-size="10.5" fill="#111827" font-family="inherit">2025-05</text><circle cx="334.4" cy="96.0" r="4.5" fill="#0F294A" stroke="#FFFFFF" stroke-width="1.5"/><text x="334.4" y="86.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0F294A" font-family="inherit">2,77</text><text x="399.5" y="330" text-anchor="middle" font-size="10.5" fill="#111827" font-family="inherit">2025-06</text><circle cx="399.5" cy="94.4" r="4.5" fill="#0F294A" stroke="#FFFFFF" stroke-width="1.5"/><text x="399.5" y="112.4" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0F294A" font-family="inherit">2,79</text><text x="464.5" y="330" text-anchor="middle" font-size="10.5" fill="#111827" font-family="inherit">2025-07</text><circle cx="464.5" cy="94.9" r="4.5" fill="#0F294A" stroke="#FFFFFF" stroke-width="1.5"/><text x="464.5" y="84.9" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0F294A" font-family="inherit">2,78</text><text x="529.6" y="330" text-anchor="middle" font-size="10.5" fill="#111827" font-family="inherit">2025-08</text><circle cx="529.6" cy="86.4" r="4.5" fill="#0F294A" stroke="#FFFFFF" stroke-width="1.5"/><text x="529.6" y="104.4" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0F294A" font-family="inherit">2,90</text><text x="594.7" y="330" text-anchor="middle" font-size="10.5" fill="#111827" font-family="inherit">2025-09</text><circle cx="594.7" cy="93.7" r="4.5" fill="#0F294A" stroke="#FFFFFF" stroke-width="1.5"/><text x="594.7" y="83.7" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0F294A" font-family="inherit">2,80</text><text x="659.8" y="330" text-anchor="middle" font-size="10.5" fill="#111827" font-family="inherit">2025-10</text><circle cx="659.8" cy="118.4" r="4.5" fill="#0F294A" stroke="#FFFFFF" stroke-width="1.5"/><text x="659.8" y="136.4" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0F294A" font-family="inherit">2,45</text><text x="724.9" y="330" text-anchor="middle" font-size="10.5" fill="#111827" font-family="inherit">2025-11</text><circle cx="724.9" cy="117.9" r="4.5" fill="#0F294A" stroke="#FFFFFF" stroke-width="1.5"/><text x="724.9" y="107.9" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0F294A" font-family="inherit">2,46</text><text x="790.0" y="330" text-anchor="middle" font-size="10.5" fill="#111827" font-family="inherit">2025-12</text><circle cx="790.0" cy="123.0" r="4.5" fill="#0F294A" stroke="#FFFFFF" stroke-width="1.5"/><text x="790.0" y="141.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0F294A" font-family="inherit">2,38</text></svg></div>
+<details class="data-details"><summary>Xem bảng số liệu</summary><div class="table-wrap"><table><thead><tr><th>Tháng</th><th class="num">Số đơn COMPLETED</th><th class="num">Doanh thu (VNĐ)</th><th class="num">Tỷ VNĐ</th></tr></thead><tbody><tr><td>2025-01</td><td class="num">3.323</td><td class="num">2.788.466.373</td><td class="num">2,79</td></tr><tr><td>2025-02</td><td class="num">3.112</td><td class="num">2.576.636.937</td><td class="num">2,58</td></tr><tr><td>2025-03</td><td class="num">3.454</td><td class="num">2.974.320.253</td><td class="num">2,97</td></tr><tr><td>2025-04</td><td class="num">3.383</td><td class="num">2.743.513.548</td><td class="num">2,74</td></tr><tr><td>2025-05</td><td class="num">3.357</td><td class="num">2.768.018.671</td><td class="num">2,77</td></tr><tr><td>2025-06</td><td class="num">3.340</td><td class="num">2.790.736.783</td><td class="num">2,79</td></tr><tr><td>2025-07</td><td class="num">3.385</td><td class="num">2.783.786.218</td><td class="num">2,78</td></tr><tr><td>2025-08</td><td class="num">3.497</td><td class="num">2.904.728.394</td><td class="num">2,90</td></tr><tr><td>2025-09</td><td class="num">3.370</td><td class="num">2.800.956.515</td><td class="num">2,80</td></tr><tr><td>2025-10</td><td class="num">3.252</td><td class="num">2.448.621.522</td><td class="num">2,45</td></tr><tr><td>2025-11</td><td class="num">3.098</td><td class="num">2.455.898.675</td><td class="num">2,46</td></tr><tr><td>2025-12</td><td class="num">3.309</td><td class="num">2.382.826.921</td><td class="num">2,38</td></tr></tbody></table></div></details>
+</article>
+<article class="card chart-card">
+<div class="chart-header"><span class="chart-code">C3</span><h3>Doanh thu theo ngành hàng Q3 và Q4</h3></div>
+<p class="chart-question"><strong>Câu hỏi phân tích:</strong> Ngành hàng nào có quy mô doanh thu lớn nhất và sụt giảm mạnh nhất giữa Q3 và Q4?</p>
+<div class="chart-wrap"><svg viewBox="0 0 760 342" role="img" aria-labelledby="svg-hbar-1ft9p5g-t svg-hbar-1ft9p5g-d" font-family="inherit" style="width:100%;height:auto;display:block;font-family:inherit"><title id="svg-hbar-1ft9p5g-t">Doanh thu theo ngành hàng Q3 và Q4</title><desc id="svg-hbar-1ft9p5g-d">Thanh ngang so sánh doanh thu từng ngành hàng giữa Q3 và Q4</desc><text x="140" y="20" font-size="11" fill="#6B7280" font-family="inherit">Doanh thu (tỷ VNĐ)</text><rect x="140" y="29" width="11" height="11" rx="2" fill="#134287"/><text x="156" y="38" font-size="11" fill="#1F2937" font-family="inherit">Q3 2025</text><rect x="224" y="29" width="11" height="11" rx="2" fill="#5B9BD5"/><text x="240" y="38" font-size="11" fill="#1F2937" font-family="inherit">Q4 2025</text><line x1="140.0" y1="52" x2="140.0" y2="300" stroke="#9CA3AF" stroke-width="1.2"/><text x="140.0" y="316" text-anchor="middle" font-size="10.5" fill="#6B7280" font-family="inherit">0,00</text><line x1="278.0" y1="52" x2="278.0" y2="300" stroke="#E5E7EB" stroke-width="1"/><text x="278.0" y="316" text-anchor="middle" font-size="10.5" fill="#6B7280" font-family="inherit">0,63</text><line x1="416.0" y1="52" x2="416.0" y2="300" stroke="#E5E7EB" stroke-width="1"/><text x="416.0" y="316" text-anchor="middle" font-size="10.5" fill="#6B7280" font-family="inherit">1,26</text><line x1="554.0" y1="52" x2="554.0" y2="300" stroke="#E5E7EB" stroke-width="1"/><text x="554.0" y="316" text-anchor="middle" font-size="10.5" fill="#6B7280" font-family="inherit">1,89</text><line x1="692.0" y1="52" x2="692.0" y2="300" stroke="#E5E7EB" stroke-width="1"/><text x="692.0" y="316" text-anchor="middle" font-size="10.5" fill="#6B7280" font-family="inherit">2,52</text><line x1="140.0" y1="52" x2="140.0" y2="300" stroke="#9CA3AF" stroke-width="1.2"/><text x="130" y="87.0" text-anchor="end" font-size="11.5" font-weight="600" fill="#111827" font-family="inherit">FRESH_MILK</text><rect x="140.0" y="60.7" width="466.4" height="19.8" rx="3" fill="#134287"/><text x="612.4" y="74.6" text-anchor="start" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">2,13</text><rect x="140.0" y="85.5" width="277.2" height="19.8" rx="3" fill="#5B9BD5"/><text x="423.2" y="99.4" text-anchor="start" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">1,26</text><text x="130" y="149.0" text-anchor="end" font-size="11.5" font-weight="600" fill="#111827" font-family="inherit">NUT_MILK</text><rect x="140.0" y="122.7" width="466.3" height="19.8" rx="3" fill="#134287"/><text x="612.3" y="136.6" text-anchor="start" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">2,13</text><rect x="140.0" y="147.5" width="431.1" height="19.8" rx="3" fill="#5B9BD5"/><text x="577.1" y="161.4" text-anchor="start" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">1,96</text><text x="130" y="211.0" text-anchor="end" font-size="11.5" font-weight="600" fill="#111827" font-family="inherit">YOGURT</text><rect x="140.0" y="184.7" width="462.1" height="19.8" rx="3" fill="#134287"/><text x="608.1" y="198.6" text-anchor="start" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">2,11</text><rect x="140.0" y="209.5" width="429.9" height="19.8" rx="3" fill="#5B9BD5"/><text x="575.9" y="223.4" text-anchor="start" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">1,96</text><text x="130" y="273.0" text-anchor="end" font-size="11.5" font-weight="600" fill="#111827" font-family="inherit">CHEESE</text><rect x="140.0" y="246.7" width="467.8" height="19.8" rx="3" fill="#134287"/><text x="613.8" y="260.6" text-anchor="start" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">2,13</text><rect x="140.0" y="271.5" width="460.7" height="19.8" rx="3" fill="#5B9BD5"/><text x="606.7" y="285.4" text-anchor="start" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">2,10</text></svg></div>
+<details class="data-details"><summary>Xem bảng số liệu</summary><div class="table-wrap"><table><thead><tr><th>Nhóm</th><th class="num">Doanh thu Q3 (VNĐ)</th><th class="num">Doanh thu Q4 (VNĐ)</th><th class="num">Chênh lệch (VNĐ)</th><th class="num">% thay đổi</th><th class="num">Tỷ trọng tổng chênh lệch</th></tr></thead><tbody><tr><td>FRESH_MILK</td><td class="num">2.125.844.301</td><td class="num">1.263.215.908</td><td class="num">-862.628.393</td><td class="num">-40,58%</td><td class="num">71,76%</td></tr><tr><td>NUT_MILK</td><td class="num">2.125.349.882</td><td class="num">1.964.785.742</td><td class="num">-160.564.140</td><td class="num">-7,55%</td><td class="num">13,36%</td></tr><tr><td>YOGURT</td><td class="num">2.106.227.441</td><td class="num">1.959.419.675</td><td class="num">-146.807.766</td><td class="num">-6,97%</td><td class="num">12,21%</td></tr><tr><td>CHEESE</td><td class="num">2.132.049.503</td><td class="num">2.099.925.793</td><td class="num">-32.123.710</td><td class="num">-1,51%</td><td class="num">2,67%</td></tr></tbody><tfoot><tr><th>Tổng cộng</th><th class="num">8.489.471.127</th><th class="num">7.287.347.118</th><th class="num">-1.202.124.009</th><th class="num">-14,16%</th><th class="num">100,00%</th></tr></tfoot></table></div></details>
+</article>
+<article class="card chart-card">
+<div class="chart-header"><span class="chart-code">C4</span><h3>Cơ cấu doanh thu theo kênh Q3 và Q4</h3></div>
+<p class="chart-question"><strong>Câu hỏi phân tích:</strong> Cơ cấu đóng góp doanh thu của các kênh bán hàng thay đổi ra sao giữa Q3 và Q4?</p>
+<div class="chart-wrap"><svg viewBox="0 0 760 360" role="img" aria-labelledby="svg-stack-1xnen54-t svg-stack-1xnen54-d" font-family="inherit" style="width:100%;height:auto;display:block;font-family:inherit"><title id="svg-stack-1xnen54-t">Cơ cấu doanh thu theo kênh Q3 và Q4</title><desc id="svg-stack-1xnen54-d">Biểu đồ cột chồng doanh thu theo từng kênh giữa Q3 và Q4</desc><text x="78" y="20" font-size="11" fill="#6B7280" font-family="inherit">Doanh thu (tỷ VNĐ)</text><rect x="78" y="29" width="11" height="11" rx="2" fill="#0F294A"/><text x="94" y="38" font-size="11" fill="#1F2937" font-family="inherit">DIRECT</text><rect x="162" y="29" width="11" height="11" rx="2" fill="#134287"/><text x="178" y="38" font-size="11" fill="#1F2937" font-family="inherit">GENERAL_TRADE</text><rect x="287" y="29" width="11" height="11" rx="2" fill="#5B9BD5"/><text x="303" y="38" font-size="11" fill="#1F2937" font-family="inherit">MODERN_TRADE</text><line x1="78" y1="304.0" x2="736" y2="304.0" stroke="#9CA3AF" stroke-width="1.2"/><text x="70" y="308.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">0,00</text><line x1="78" y1="242.5" x2="736" y2="242.5" stroke="#E5E7EB" stroke-width="1"/><text x="70" y="246.5" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">2,50</text><line x1="78" y1="181.0" x2="736" y2="181.0" stroke="#E5E7EB" stroke-width="1"/><text x="70" y="185.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">5,01</text><line x1="78" y1="119.5" x2="736" y2="119.5" stroke="#E5E7EB" stroke-width="1"/><text x="70" y="123.5" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">7,51</text><line x1="78" y1="58.0" x2="736" y2="58.0" stroke="#E5E7EB" stroke-width="1"/><text x="70" y="62.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">10,02</text><text x="242.5" y="340" text-anchor="middle" font-size="11.5" font-weight="600" fill="#111827" font-family="inherit">Q3 2025</text><rect x="187.5" y="237.1" width="110.0" height="66.9" fill="#0F294A" stroke="#FFFFFF" stroke-width="1"/><text x="242.5" y="274.6" text-anchor="middle" font-size="10.5" font-weight="600" fill="#FFFFFF" font-family="inherit">2,72</text><rect x="187.5" y="166.8" width="110.0" height="70.3" fill="#134287" stroke="#FFFFFF" stroke-width="1"/><text x="242.5" y="206.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#FFFFFF" font-family="inherit">2,86</text><rect x="187.5" y="95.5" width="110.0" height="71.3" fill="#5B9BD5" stroke="#FFFFFF" stroke-width="1"/><text x="242.5" y="135.2" text-anchor="middle" font-size="10.5" font-weight="600" fill="#FFFFFF" font-family="inherit">2,90</text><text x="242.5" y="88.5" text-anchor="middle" font-size="11" font-weight="700" fill="#0F294A" font-family="inherit">8,49</text><text x="571.5" y="340" text-anchor="middle" font-size="11.5" font-weight="600" fill="#111827" font-family="inherit">Q4 2025</text><rect x="516.5" y="257.4" width="110.0" height="46.6" fill="#0F294A" stroke="#FFFFFF" stroke-width="1"/><text x="571.5" y="284.7" text-anchor="middle" font-size="10.5" font-weight="600" fill="#FFFFFF" font-family="inherit">1,90</text><rect x="516.5" y="194.7" width="110.0" height="62.7" fill="#134287" stroke="#FFFFFF" stroke-width="1"/><text x="571.5" y="230.1" text-anchor="middle" font-size="10.5" font-weight="600" fill="#FFFFFF" font-family="inherit">2,55</text><rect x="516.5" y="125.0" width="110.0" height="69.7" fill="#5B9BD5" stroke="#FFFFFF" stroke-width="1"/><text x="571.5" y="163.9" text-anchor="middle" font-size="10.5" font-weight="600" fill="#FFFFFF" font-family="inherit">2,84</text><text x="571.5" y="118.0" text-anchor="middle" font-size="11" font-weight="700" fill="#0F294A" font-family="inherit">7,29</text></svg></div>
+<details class="data-details"><summary>Xem bảng số liệu</summary><div class="table-wrap"><table><thead><tr><th>Nhóm</th><th class="num">Doanh thu Q3 (VNĐ)</th><th class="num">Doanh thu Q4 (VNĐ)</th><th class="num">Chênh lệch (VNĐ)</th><th class="num">% thay đổi</th><th class="num">Tỷ trọng tổng chênh lệch</th></tr></thead><tbody><tr><td>DIRECT</td><td class="num">2.724.209.603</td><td class="num">1.896.303.464</td><td class="num">-827.906.139</td><td class="num">-30,39%</td><td class="num">68,87%</td></tr><tr><td>GENERAL_TRADE</td><td class="num">2.861.418.631</td><td class="num">2.553.738.953</td><td class="num">-307.679.678</td><td class="num">-10,75%</td><td class="num">25,59%</td></tr><tr><td>MODERN_TRADE</td><td class="num">2.903.842.893</td><td class="num">2.837.304.701</td><td class="num">-66.538.192</td><td class="num">-2,29%</td><td class="num">5,54%</td></tr></tbody><tfoot><tr><th>Tổng cộng</th><th class="num">8.489.471.127</th><th class="num">7.287.347.118</th><th class="num">-1.202.124.009</th><th class="num">-14,16%</th><th class="num">100,00%</th></tr></tfoot></table></div></details>
+</article>
+<article class="card chart-card">
+<div class="chart-header"><span class="chart-code">C5</span><h3>Phân rã thác nước chênh lệch Q3 → Q4 theo ngành hàng</h3></div>
+<p class="chart-question"><strong>Câu hỏi phân tích:</strong> Mỗi ngành hàng đóng góp bao nhiêu vào chênh lệch doanh thu Q3 → Q4?</p>
+<div class="chart-wrap"><svg viewBox="0 0 760 360" role="img" aria-labelledby="svg-wf-10on8lw-t svg-wf-10on8lw-d" font-family="inherit" style="width:100%;height:auto;display:block;font-family:inherit"><title id="svg-wf-10on8lw-t">Thác nước chênh lệch doanh thu theo ngành hàng</title><desc id="svg-wf-10on8lw-d">Biểu đồ thác nước từ Q3 sang Q4 cộng dồn đóng góp của từng ngành hàng</desc><text x="78" y="20" font-size="11" fill="#6B7280" font-family="inherit">Doanh thu và chênh lệch (tỷ VNĐ)</text><rect x="78" y="29" width="11" height="11" rx="2" fill="#0F294A"/><text x="94" y="38" font-size="11" fill="#1F2937" font-family="inherit">Đầu / Cuối kỳ</text><rect x="203" y="29" width="11" height="11" rx="2" fill="#1E7E48"/><text x="219" y="38" font-size="11" fill="#1F2937" font-family="inherit">Tăng (+)</text><rect x="293" y="29" width="11" height="11" rx="2" fill="#D9531E"/><text x="309" y="38" font-size="11" fill="#1F2937" font-family="inherit">Giảm (-)</text><line x1="78" y1="300.0" x2="736" y2="300.0" stroke="#9CA3AF" stroke-width="1.2"/><text x="70" y="304.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">0,00</text><line x1="78" y1="238.0" x2="736" y2="238.0" stroke="#E5E7EB" stroke-width="1"/><text x="70" y="242.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">2,44</text><line x1="78" y1="176.0" x2="736" y2="176.0" stroke="#E5E7EB" stroke-width="1"/><text x="70" y="180.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">4,88</text><line x1="78" y1="114.0" x2="736" y2="114.0" stroke="#E5E7EB" stroke-width="1"/><text x="70" y="118.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">7,32</text><line x1="78" y1="52.0" x2="736" y2="52.0" stroke="#E5E7EB" stroke-width="1"/><text x="70" y="56.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">9,76</text><rect x="100.8" y="84.3" width="64.0" height="215.7" rx="3" fill="#0F294A"/><line x1="164.8" y1="84.3" x2="210.5" y2="84.3" stroke="#6B7280" stroke-dasharray="3 3" stroke-width="1"/><text x="132.8" y="78.3" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">8,49</text><text x="132.8" y="338" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">Q3 2025</text><rect x="210.5" y="84.3" width="64.0" height="21.9" rx="3" fill="#D9531E"/><line x1="274.5" y1="106.3" x2="320.2" y2="106.3" stroke="#6B7280" stroke-dasharray="3 3" stroke-width="1"/><text x="242.5" y="119.3" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">-0,86</text><text x="242.5" y="338" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">FRESH_MILK</text><rect x="320.2" y="106.3" width="64.0" height="4.1" rx="3" fill="#D9531E"/><line x1="384.2" y1="110.3" x2="429.8" y2="110.3" stroke="#6B7280" stroke-dasharray="3 3" stroke-width="1"/><text x="352.2" y="123.3" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">-0,16</text><text x="352.2" y="338" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">NUT_MILK</text><rect x="429.8" y="110.3" width="64.0" height="3.7" rx="3" fill="#D9531E"/><line x1="493.8" y1="114.1" x2="539.5" y2="114.1" stroke="#6B7280" stroke-dasharray="3 3" stroke-width="1"/><text x="461.8" y="127.1" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">-0,15</text><text x="461.8" y="338" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">YOGURT</text><rect x="539.5" y="114.1" width="64.0" height="2.0" rx="3" fill="#D9531E"/><line x1="603.5" y1="114.9" x2="649.2" y2="114.9" stroke="#6B7280" stroke-dasharray="3 3" stroke-width="1"/><text x="571.5" y="129.1" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">-0,03</text><text x="571.5" y="338" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">CHEESE</text><rect x="649.2" y="114.9" width="64.0" height="185.1" rx="3" fill="#0F294A"/><text x="681.2" y="108.9" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">7,29</text><text x="681.2" y="338" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">Q4 2025</text><line x1="78" y1="300.0" x2="736" y2="300.0" stroke="#9CA3AF" stroke-width="1.2"/></svg></div>
+<details class="data-details"><summary>Xem bảng số liệu</summary><div class="table-wrap"><table><thead><tr><th>Nhóm</th><th class="num">Doanh thu Q3 (VNĐ)</th><th class="num">Doanh thu Q4 (VNĐ)</th><th class="num">Chênh lệch (VNĐ)</th><th class="num">% thay đổi</th><th class="num">Tỷ trọng tổng chênh lệch</th></tr></thead><tbody><tr><td>FRESH_MILK</td><td class="num">2.125.844.301</td><td class="num">1.263.215.908</td><td class="num">-862.628.393</td><td class="num">-40,58%</td><td class="num">71,76%</td></tr><tr><td>NUT_MILK</td><td class="num">2.125.349.882</td><td class="num">1.964.785.742</td><td class="num">-160.564.140</td><td class="num">-7,55%</td><td class="num">13,36%</td></tr><tr><td>YOGURT</td><td class="num">2.106.227.441</td><td class="num">1.959.419.675</td><td class="num">-146.807.766</td><td class="num">-6,97%</td><td class="num">12,21%</td></tr><tr><td>CHEESE</td><td class="num">2.132.049.503</td><td class="num">2.099.925.793</td><td class="num">-32.123.710</td><td class="num">-1,51%</td><td class="num">2,67%</td></tr></tbody><tfoot><tr><th>Tổng cộng</th><th class="num">8.489.471.127</th><th class="num">7.287.347.118</th><th class="num">-1.202.124.009</th><th class="num">-14,16%</th><th class="num">100,00%</th></tr></tfoot></table></div></details>
+</article>
+<article class="card chart-card">
+<div class="chart-header"><span class="chart-code">C6</span><h3>Phân rã thác nước chênh lệch Q3 → Q4 theo kênh</h3></div>
+<p class="chart-question"><strong>Câu hỏi phân tích:</strong> Mỗi kênh bán hàng đóng góp bao nhiêu vào chênh lệch doanh thu Q3 → Q4?</p>
+<div class="chart-wrap"><svg viewBox="0 0 760 360" role="img" aria-labelledby="svg-wf-1booza8-t svg-wf-1booza8-d" font-family="inherit" style="width:100%;height:auto;display:block;font-family:inherit"><title id="svg-wf-1booza8-t">Thác nước chênh lệch doanh thu theo kênh</title><desc id="svg-wf-1booza8-d">Biểu đồ thác nước từ Q3 sang Q4 cộng dồn đóng góp của từng kênh</desc><text x="78" y="20" font-size="11" fill="#6B7280" font-family="inherit">Doanh thu và chênh lệch (tỷ VNĐ)</text><rect x="78" y="29" width="11" height="11" rx="2" fill="#0F294A"/><text x="94" y="38" font-size="11" fill="#1F2937" font-family="inherit">Đầu / Cuối kỳ</text><rect x="203" y="29" width="11" height="11" rx="2" fill="#1E7E48"/><text x="219" y="38" font-size="11" fill="#1F2937" font-family="inherit">Tăng (+)</text><rect x="293" y="29" width="11" height="11" rx="2" fill="#D9531E"/><text x="309" y="38" font-size="11" fill="#1F2937" font-family="inherit">Giảm (-)</text><line x1="78" y1="300.0" x2="736" y2="300.0" stroke="#9CA3AF" stroke-width="1.2"/><text x="70" y="304.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">0,00</text><line x1="78" y1="238.0" x2="736" y2="238.0" stroke="#E5E7EB" stroke-width="1"/><text x="70" y="242.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">2,44</text><line x1="78" y1="176.0" x2="736" y2="176.0" stroke="#E5E7EB" stroke-width="1"/><text x="70" y="180.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">4,88</text><line x1="78" y1="114.0" x2="736" y2="114.0" stroke="#E5E7EB" stroke-width="1"/><text x="70" y="118.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">7,32</text><line x1="78" y1="52.0" x2="736" y2="52.0" stroke="#E5E7EB" stroke-width="1"/><text x="70" y="56.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">9,76</text><rect x="111.8" y="84.3" width="64.0" height="215.7" rx="3" fill="#0F294A"/><line x1="175.8" y1="84.3" x2="243.4" y2="84.3" stroke="#6B7280" stroke-dasharray="3 3" stroke-width="1"/><text x="143.8" y="78.3" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">8,49</text><text x="143.8" y="338" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">Q3 2025</text><rect x="243.4" y="84.3" width="64.0" height="21.0" rx="3" fill="#D9531E"/><line x1="307.4" y1="105.4" x2="375.0" y2="105.4" stroke="#6B7280" stroke-dasharray="3 3" stroke-width="1"/><text x="275.4" y="118.4" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">-0,83</text><text x="275.4" y="338" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">DIRECT</text><rect x="375.0" y="105.4" width="64.0" height="7.8" rx="3" fill="#D9531E"/><line x1="439.0" y1="113.2" x2="506.6" y2="113.2" stroke="#6B7280" stroke-dasharray="3 3" stroke-width="1"/><text x="407.0" y="126.2" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">-0,31</text><text x="407.0" y="338" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">GENERAL_TRADE</text><rect x="506.6" y="113.2" width="64.0" height="2.0" rx="3" fill="#D9531E"/><line x1="570.6" y1="114.9" x2="638.2" y2="114.9" stroke="#6B7280" stroke-dasharray="3 3" stroke-width="1"/><text x="538.6" y="128.2" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">-0,07</text><text x="538.6" y="338" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">MODERN_TRADE</text><rect x="638.2" y="114.9" width="64.0" height="185.1" rx="3" fill="#0F294A"/><text x="670.2" y="108.9" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">7,29</text><text x="670.2" y="338" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">Q4 2025</text><line x1="78" y1="300.0" x2="736" y2="300.0" stroke="#9CA3AF" stroke-width="1.2"/></svg></div>
+<details class="data-details"><summary>Xem bảng số liệu</summary><div class="table-wrap"><table><thead><tr><th>Nhóm</th><th class="num">Doanh thu Q3 (VNĐ)</th><th class="num">Doanh thu Q4 (VNĐ)</th><th class="num">Chênh lệch (VNĐ)</th><th class="num">% thay đổi</th><th class="num">Tỷ trọng tổng chênh lệch</th></tr></thead><tbody><tr><td>DIRECT</td><td class="num">2.724.209.603</td><td class="num">1.896.303.464</td><td class="num">-827.906.139</td><td class="num">-30,39%</td><td class="num">68,87%</td></tr><tr><td>GENERAL_TRADE</td><td class="num">2.861.418.631</td><td class="num">2.553.738.953</td><td class="num">-307.679.678</td><td class="num">-10,75%</td><td class="num">25,59%</td></tr><tr><td>MODERN_TRADE</td><td class="num">2.903.842.893</td><td class="num">2.837.304.701</td><td class="num">-66.538.192</td><td class="num">-2,29%</td><td class="num">5,54%</td></tr></tbody><tfoot><tr><th>Tổng cộng</th><th class="num">8.489.471.127</th><th class="num">7.287.347.118</th><th class="num">-1.202.124.009</th><th class="num">-14,16%</th><th class="num">100,00%</th></tr></tfoot></table></div></details>
+</article>
+</section>
+<section id="hieu-qua">
+<h2>3. Cơ cấu các chiều còn lại &amp; Nhân tố vận hành</h2>
+<div class="card"><h4>Theo vùng (region)</h4><div class="table-wrap"><table><thead><tr><th>Nhóm</th><th class="num">Doanh thu Q3 (VNĐ)</th><th class="num">Doanh thu Q4 (VNĐ)</th><th class="num">Chênh lệch (VNĐ)</th><th class="num">% thay đổi</th><th class="num">Tỷ trọng tổng chênh lệch</th></tr></thead><tbody><tr><td>TRUNG</td><td class="num">2.968.718.636</td><td class="num">2.450.623.660</td><td class="num">-518.094.976</td><td class="num">-17,45%</td><td class="num">43,10%</td></tr><tr><td>NAM</td><td class="num">2.817.415.310</td><td class="num">2.411.069.272</td><td class="num">-406.346.038</td><td class="num">-14,42%</td><td class="num">33,80%</td></tr><tr><td>BAC</td><td class="num">2.703.337.181</td><td class="num">2.425.654.186</td><td class="num">-277.682.995</td><td class="num">-10,27%</td><td class="num">23,10%</td></tr></tbody><tfoot><tr><th>Tổng cộng</th><th class="num">8.489.471.127</th><th class="num">7.287.347.118</th><th class="num">-1.202.124.009</th><th class="num">-14,16%</th><th class="num">100,00%</th></tr></tfoot></table></div></div>
+<div class="card"><h4>Theo kênh (channel)</h4><div class="table-wrap"><table><thead><tr><th>Nhóm</th><th class="num">Doanh thu Q3 (VNĐ)</th><th class="num">Doanh thu Q4 (VNĐ)</th><th class="num">Chênh lệch (VNĐ)</th><th class="num">% thay đổi</th><th class="num">Tỷ trọng tổng chênh lệch</th></tr></thead><tbody><tr><td>DIRECT</td><td class="num">2.724.209.603</td><td class="num">1.896.303.464</td><td class="num">-827.906.139</td><td class="num">-30,39%</td><td class="num">68,87%</td></tr><tr><td>GENERAL_TRADE</td><td class="num">2.861.418.631</td><td class="num">2.553.738.953</td><td class="num">-307.679.678</td><td class="num">-10,75%</td><td class="num">25,59%</td></tr><tr><td>MODERN_TRADE</td><td class="num">2.903.842.893</td><td class="num">2.837.304.701</td><td class="num">-66.538.192</td><td class="num">-2,29%</td><td class="num">5,54%</td></tr></tbody><tfoot><tr><th>Tổng cộng</th><th class="num">8.489.471.127</th><th class="num">7.287.347.118</th><th class="num">-1.202.124.009</th><th class="num">-14,16%</th><th class="num">100,00%</th></tr></tfoot></table></div></div>
+<div class="card"><h4>Theo phân khúc (segment)</h4><div class="table-wrap"><table><thead><tr><th>Nhóm</th><th class="num">Doanh thu Q3 (VNĐ)</th><th class="num">Doanh thu Q4 (VNĐ)</th><th class="num">Chênh lệch (VNĐ)</th><th class="num">% thay đổi</th><th class="num">Tỷ trọng tổng chênh lệch</th></tr></thead><tbody><tr><td>REGULAR</td><td class="num">2.894.251.811</td><td class="num">2.385.311.903</td><td class="num">-508.939.908</td><td class="num">-17,58%</td><td class="num">42,34%</td></tr><tr><td>PRIORITY</td><td class="num">2.840.086.868</td><td class="num">2.467.284.679</td><td class="num">-372.802.189</td><td class="num">-13,13%</td><td class="num">31,01%</td></tr><tr><td>NEW</td><td class="num">2.755.132.448</td><td class="num">2.434.750.536</td><td class="num">-320.381.912</td><td class="num">-11,63%</td><td class="num">26,65%</td></tr></tbody><tfoot><tr><th>Tổng cộng</th><th class="num">8.489.471.127</th><th class="num">7.287.347.118</th><th class="num">-1.202.124.009</th><th class="num">-14,16%</th><th class="num">100,00%</th></tr></tfoot></table></div></div>
+<article class="card chart-card">
+<div class="chart-header"><span class="chart-code">C7</span><h3>Tỷ lệ hủy đơn theo kênh Q3 và Q4</h3></div>
+<p class="chart-question"><strong>Câu hỏi phân tích:</strong> Kênh nào ghi nhận tỷ lệ đơn CANCELLED thay đổi lớn nhất từ Q3 sang Q4?</p>
+<div class="chart-wrap"><svg viewBox="0 0 760 360" role="img" aria-labelledby="svg-col-1mnwh79-t svg-col-1mnwh79-d" font-family="inherit" style="width:100%;height:auto;display:block;font-family:inherit"><title id="svg-col-1mnwh79-t">Tỷ lệ hủy đơn theo kênh Q3 và Q4</title><desc id="svg-col-1mnwh79-d">So sánh tỷ lệ hủy đơn theo từng kênh giữa Q3 và Q4</desc><text x="78" y="20" font-size="11" fill="#6B7280" font-family="inherit">Tỷ lệ hủy đơn (%)</text><rect x="78" y="29" width="11" height="11" rx="2" fill="#134287"/><text x="94" y="38" font-size="11" fill="#1F2937" font-family="inherit">Q3 2025</text><rect x="162" y="29" width="11" height="11" rx="2" fill="#5B9BD5"/><text x="178" y="38" font-size="11" fill="#1F2937" font-family="inherit">Q4 2025</text><line x1="78" y1="304.0" x2="736" y2="304.0" stroke="#9CA3AF" stroke-width="1.2"/><text x="70" y="308.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">0,00%</text><line x1="78" y1="242.0" x2="736" y2="242.0" stroke="#E5E7EB" stroke-width="1"/><text x="70" y="246.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">4,43%</text><line x1="78" y1="180.0" x2="736" y2="180.0" stroke="#E5E7EB" stroke-width="1"/><text x="70" y="184.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">8,86%</text><line x1="78" y1="118.0" x2="736" y2="118.0" stroke="#E5E7EB" stroke-width="1"/><text x="70" y="122.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">13,30%</text><line x1="78" y1="56.0" x2="736" y2="56.0" stroke="#E5E7EB" stroke-width="1"/><text x="70" y="60.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">17,73%</text><line x1="78" y1="304.0" x2="736" y2="304.0" stroke="#9CA3AF" stroke-width="1.2"/><text x="187.7" y="340" text-anchor="middle" font-size="11.5" font-weight="600" fill="#111827" font-family="inherit">DIRECT</text><rect x="129.7" y="218.6" width="55.0" height="85.4" rx="3" fill="#134287"/><text x="157.2" y="212.6" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">6,10%</text><rect x="190.7" y="93.8" width="55.0" height="210.2" rx="3" fill="#5B9BD5"/><text x="218.2" y="87.8" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">15,02%</text><text x="407.0" y="340" text-anchor="middle" font-size="11.5" font-weight="600" fill="#111827" font-family="inherit">GENERAL_TRADE</text><rect x="349.0" y="225.3" width="55.0" height="78.7" rx="3" fill="#134287"/><text x="376.5" y="219.3" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">5,63%</text><rect x="410.0" y="208.2" width="55.0" height="95.8" rx="3" fill="#5B9BD5"/><text x="437.5" y="202.2" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">6,85%</text><text x="626.3" y="340" text-anchor="middle" font-size="11.5" font-weight="600" fill="#111827" font-family="inherit">MODERN_TRADE</text><rect x="568.3" y="221.5" width="55.0" height="82.5" rx="3" fill="#134287"/><text x="595.8" y="215.5" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">5,90%</text><rect x="629.3" y="222.2" width="55.0" height="81.8" rx="3" fill="#5B9BD5"/><text x="656.8" y="216.2" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">5,85%</text></svg></div>
+<details class="data-details"><summary>Xem bảng số liệu</summary><div class="table-wrap"><table><thead><tr><th>Kênh</th><th class="num">Hủy / Tổng Q3</th><th class="num">Tỷ lệ hủy Q3</th><th class="num">Hủy / Tổng Q4</th><th class="num">Tỷ lệ hủy Q4</th><th class="num">Thay đổi</th></tr></thead><tbody><tr><td>DIRECT</td><td class="num">234 / 3.833</td><td class="num">6,10%</td><td class="num">553 / 3.681</td><td class="num">15,02%</td><td class="num">+8,92 điểm phần trăm</td></tr><tr><td>GENERAL_TRADE</td><td class="num">217 / 3.855</td><td class="num">5,63%</td><td class="num">263 / 3.842</td><td class="num">6,85%</td><td class="num">+1,22 điểm phần trăm</td></tr><tr><td>MODERN_TRADE</td><td class="num">223 / 3.782</td><td class="num">5,90%</td><td class="num">217 / 3.710</td><td class="num">5,85%</td><td class="num">-0,05 điểm phần trăm</td></tr></tbody></table></div></details>
+</article>
+<article class="card chart-card">
+<div class="chart-header"><span class="chart-code">C8</span><h3>Chiết khấu trung bình theo kênh Q3 và Q4</h3></div>
+<p class="chart-question"><strong>Câu hỏi phân tích:</strong> Mức chiết khấu trung bình trên đơn COMPLETED thay đổi ra sao ở từng kênh?</p>
+<div class="chart-wrap"><svg viewBox="0 0 760 360" role="img" aria-labelledby="svg-col-momtcn-t svg-col-momtcn-d" font-family="inherit" style="width:100%;height:auto;display:block;font-family:inherit"><title id="svg-col-momtcn-t">Chiết khấu trung bình theo kênh Q3 và Q4</title><desc id="svg-col-momtcn-d">So sánh tỷ lệ chiết khấu trung bình giữa Q3 và Q4 theo kênh</desc><text x="78" y="20" font-size="11" fill="#6B7280" font-family="inherit">Chiết khấu trung bình (%)</text><rect x="78" y="29" width="11" height="11" rx="2" fill="#134287"/><text x="94" y="38" font-size="11" fill="#1F2937" font-family="inherit">Q3 2025</text><rect x="162" y="29" width="11" height="11" rx="2" fill="#5B9BD5"/><text x="178" y="38" font-size="11" fill="#1F2937" font-family="inherit">Q4 2025</text><line x1="78" y1="304.0" x2="736" y2="304.0" stroke="#9CA3AF" stroke-width="1.2"/><text x="70" y="308.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">0,00%</text><line x1="78" y1="242.0" x2="736" y2="242.0" stroke="#E5E7EB" stroke-width="1"/><text x="70" y="246.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">5,58%</text><line x1="78" y1="180.0" x2="736" y2="180.0" stroke="#E5E7EB" stroke-width="1"/><text x="70" y="184.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">11,17%</text><line x1="78" y1="118.0" x2="736" y2="118.0" stroke="#E5E7EB" stroke-width="1"/><text x="70" y="122.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">16,75%</text><line x1="78" y1="56.0" x2="736" y2="56.0" stroke="#E5E7EB" stroke-width="1"/><text x="70" y="60.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">22,33%</text><line x1="78" y1="304.0" x2="736" y2="304.0" stroke="#9CA3AF" stroke-width="1.2"/><text x="187.7" y="340" text-anchor="middle" font-size="11.5" font-weight="600" fill="#111827" font-family="inherit">DIRECT</text><rect x="129.7" y="227.0" width="55.0" height="77.0" rx="3" fill="#134287"/><text x="157.2" y="221.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">6,93%</text><rect x="190.7" y="93.8" width="55.0" height="210.2" rx="3" fill="#5B9BD5"/><text x="218.2" y="87.8" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">18,93%</text><text x="407.0" y="340" text-anchor="middle" font-size="11.5" font-weight="600" fill="#111827" font-family="inherit">GENERAL_TRADE</text><rect x="349.0" y="228.4" width="55.0" height="75.6" rx="3" fill="#134287"/><text x="376.5" y="222.4" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">6,81%</text><rect x="410.0" y="228.0" width="55.0" height="76.0" rx="3" fill="#5B9BD5"/><text x="437.5" y="222.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">6,84%</text><text x="626.3" y="340" text-anchor="middle" font-size="11.5" font-weight="600" fill="#111827" font-family="inherit">MODERN_TRADE</text><rect x="568.3" y="228.9" width="55.0" height="75.1" rx="3" fill="#134287"/><text x="595.8" y="222.9" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">6,76%</text><rect x="629.3" y="228.0" width="55.0" height="76.0" rx="3" fill="#5B9BD5"/><text x="656.8" y="222.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">6,84%</text></svg></div>
+<details class="data-details"><summary>Xem bảng số liệu</summary><div class="table-wrap"><table><thead><tr><th>Kênh</th><th class="num">Chiết khấu TB Q3</th><th class="num">Chiết khấu TB Q4</th><th class="num">Thay đổi</th></tr></thead><tbody><tr><td>DIRECT</td><td class="num">6,93%</td><td class="num">18,93%</td><td class="num">+12,00 điểm phần trăm</td></tr><tr><td>GENERAL_TRADE</td><td class="num">6,81%</td><td class="num">6,84%</td><td class="num">+0,03 điểm phần trăm</td></tr><tr><td>MODERN_TRADE</td><td class="num">6,76%</td><td class="num">6,84%</td><td class="num">+0,08 điểm phần trăm</td></tr></tbody></table></div></details>
+</article>
+<article class="card chart-card">
+<div class="chart-header"><span class="chart-code">C9</span><h3>Số lượng trung bình mỗi giao dịch theo ngành hàng Q3 và Q4</h3></div>
+<p class="chart-question"><strong>Câu hỏi phân tích:</strong> Quy mô số lượng sản phẩm trên mỗi đơn COMPLETED đổi ra sao theo ngành hàng?</p>
+<div class="chart-wrap"><svg viewBox="0 0 760 360" role="img" aria-labelledby="svg-col-1cogh4f-t svg-col-1cogh4f-d" font-family="inherit" style="width:100%;height:auto;display:block;font-family:inherit"><title id="svg-col-1cogh4f-t">Số lượng trung bình mỗi giao dịch theo ngành hàng Q3 và Q4</title><desc id="svg-col-1cogh4f-d">So sánh số lượng trung bình mỗi giao dịch COMPLETED theo ngành hàng</desc><text x="78" y="20" font-size="11" fill="#6B7280" font-family="inherit">Số lượng TB / giao dịch</text><rect x="78" y="29" width="11" height="11" rx="2" fill="#134287"/><text x="94" y="38" font-size="11" fill="#1F2937" font-family="inherit">Q3 2025</text><rect x="162" y="29" width="11" height="11" rx="2" fill="#5B9BD5"/><text x="178" y="38" font-size="11" fill="#1F2937" font-family="inherit">Q4 2025</text><line x1="78" y1="304.0" x2="736" y2="304.0" stroke="#9CA3AF" stroke-width="1.2"/><text x="70" y="308.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">0,00</text><line x1="78" y1="242.0" x2="736" y2="242.0" stroke="#E5E7EB" stroke-width="1"/><text x="70" y="246.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">7,32</text><line x1="78" y1="180.0" x2="736" y2="180.0" stroke="#E5E7EB" stroke-width="1"/><text x="70" y="184.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">14,64</text><line x1="78" y1="118.0" x2="736" y2="118.0" stroke="#E5E7EB" stroke-width="1"/><text x="70" y="122.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">21,95</text><line x1="78" y1="56.0" x2="736" y2="56.0" stroke="#E5E7EB" stroke-width="1"/><text x="70" y="60.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">29,27</text><line x1="78" y1="304.0" x2="736" y2="304.0" stroke="#9CA3AF" stroke-width="1.2"/><text x="160.3" y="340" text-anchor="middle" font-size="11.5" font-weight="600" fill="#111827" font-family="inherit">CHEESE</text><rect x="102.3" y="98.1" width="55.0" height="205.9" rx="3" fill="#134287"/><text x="129.8" y="92.1" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">24,30</text><rect x="163.3" y="93.8" width="55.0" height="210.2" rx="3" fill="#5B9BD5"/><text x="190.8" y="87.8" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">24,81</text><text x="324.8" y="340" text-anchor="middle" font-size="11.5" font-weight="600" fill="#111827" font-family="inherit">FRESH_MILK</text><rect x="266.8" y="109.5" width="55.0" height="194.5" rx="3" fill="#134287"/><text x="294.3" y="103.5" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">22,95</text><rect x="327.8" y="171.0" width="55.0" height="133.0" rx="3" fill="#5B9BD5"/><text x="355.3" y="165.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">15,70</text><text x="489.3" y="340" text-anchor="middle" font-size="11.5" font-weight="600" fill="#111827" font-family="inherit">NUT_MILK</text><rect x="431.3" y="109.7" width="55.0" height="194.3" rx="3" fill="#134287"/><text x="458.8" y="103.7" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">22,93</text><rect x="492.3" y="99.9" width="55.0" height="204.1" rx="3" fill="#5B9BD5"/><text x="519.8" y="93.9" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">24,09</text><text x="653.8" y="340" text-anchor="middle" font-size="11.5" font-weight="600" fill="#111827" font-family="inherit">YOGURT</text><rect x="595.8" y="102.5" width="55.0" height="201.5" rx="3" fill="#134287"/><text x="623.3" y="96.5" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">23,78</text><rect x="656.8" y="97.2" width="55.0" height="206.8" rx="3" fill="#5B9BD5"/><text x="684.3" y="91.2" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">24,41</text></svg></div>
+<details class="data-details"><summary>Xem bảng số liệu</summary><div class="table-wrap"><table><thead><tr><th>Ngành hàng</th><th class="num">SL TB Q3</th><th class="num">SL TB Q4</th><th class="num">% thay đổi</th></tr></thead><tbody><tr><td>CHEESE</td><td class="num">24,30</td><td class="num">24,81</td><td class="num">+2,09%</td></tr><tr><td>FRESH_MILK</td><td class="num">22,95</td><td class="num">15,70</td><td class="num">-31,61%</td></tr><tr><td>NUT_MILK</td><td class="num">22,93</td><td class="num">24,09</td><td class="num">+5,07%</td></tr><tr><td>YOGURT</td><td class="num">23,78</td><td class="num">24,41</td><td class="num">+2,66%</td></tr></tbody></table></div></details>
+</article>
+<div class="card">
+          <h3>Bảng nhân tố biến động Q3 → Q4 theo ngành hàng và kênh</h3>
+          <h4>Nhân tố theo ngành hàng</h4><div class="table-wrap"><table><thead><tr><th>Nhóm</th><th class="num">Giao dịch COMPLETED (Q3 → Q4)</th><th class="num">Giá trị TB/GD (Q3 → Q4, VNĐ)</th><th class="num">Hiệu ứng số GD (VNĐ)</th><th class="num">Hiệu ứng giá trị/GD (VNĐ)</th><th class="num">SL TB/GD (Q3 → Q4)</th><th class="num">Chiết khấu TB (Q3 → Q4)</th><th class="num">Tỷ lệ hủy (Q3 → Q4)</th></tr></thead><tbody><tr>
+        <td>CHEESE</td>
+        <td class="num">2.489 → 2.426</td>
+        <td class="num">856.589 → 865.592</td>
+        <td class="num">-53.965.094</td>
+        <td class="num">21.841.384</td>
+        <td class="num">24,30 → 24,81</td>
+        <td class="num">6,95% → 10,63%</td>
+        <td class="num">6,50% → 9,23%</td>
+      </tr><tr>
+        <td>FRESH_MILK</td>
+        <td class="num">2.631 → 2.445</td>
+        <td class="num">807.999 → 516.653</td>
+        <td class="num">-150.287.738</td>
+        <td class="num">-712.340.655</td>
+        <td class="num">22,95 → 15,70</td>
+        <td class="num">6,80% → 10,45%</td>
+        <td class="num">5,11% → 8,23%</td>
+      </tr><tr>
+        <td>NUT_MILK</td>
+        <td class="num">2.621 → 2.387</td>
+        <td class="num">810.893 → 823.119</td>
+        <td class="num">-189.748.902</td>
+        <td class="num">29.184.762</td>
+        <td class="num">22,93 → 24,09</td>
+        <td class="num">6,73% → 10,66%</td>
+        <td class="num">6,00% → 10,33%</td>
+      </tr><tr>
+        <td>YOGURT</td>
+        <td class="num">2.511 → 2.401</td>
+        <td class="num">838.800 → 816.085</td>
+        <td class="num">-92.268.028</td>
+        <td class="num">-54.539.738</td>
+        <td class="num">23,78 → 24,41</td>
+        <td class="num">6,87% → 10,43%</td>
+        <td class="num">5,92% → 9,01%</td>
+      </tr></tbody></table></div>
+          <h4>Nhân tố theo kênh</h4><div class="table-wrap"><table><thead><tr><th>Nhóm</th><th class="num">Giao dịch COMPLETED (Q3 → Q4)</th><th class="num">Giá trị TB/GD (Q3 → Q4, VNĐ)</th><th class="num">Hiệu ứng số GD (VNĐ)</th><th class="num">Hiệu ứng giá trị/GD (VNĐ)</th><th class="num">SL TB/GD (Q3 → Q4)</th><th class="num">Chiết khấu TB (Q3 → Q4)</th><th class="num">Tỷ lệ hủy (Q3 → Q4)</th></tr></thead><tbody><tr>
+        <td>DIRECT</td>
+        <td class="num">3.396 → 2.955</td>
+        <td class="num">802.182 → 641.727</td>
+        <td class="num">-353.762.201</td>
+        <td class="num">-474.143.938</td>
+        <td class="num">22,64 → 20,82</td>
+        <td class="num">6,93% → 18,93%</td>
+        <td class="num">6,10% → 15,02%</td>
+      </tr><tr>
+        <td>GENERAL_TRADE</td>
+        <td class="num">3.466 → 3.390</td>
+        <td class="num">825.568 → 753.315</td>
+        <td class="num">-62.743.167</td>
+        <td class="num">-244.936.511</td>
+        <td class="num">23,31 → 21,37</td>
+        <td class="num">6,81% → 6,84%</td>
+        <td class="num">5,63% → 6,85%</td>
+      </tr><tr>
+        <td>MODERN_TRADE</td>
+        <td class="num">3.390 → 3.314</td>
+        <td class="num">856.591 → 856.157</td>
+        <td class="num">-65.100.903</td>
+        <td class="num">-1.437.289</td>
+        <td class="num">24,48 → 24,36</td>
+        <td class="num">6,76% → 6,84%</td>
+        <td class="num">5,90% → 5,85%</td>
+      </tr></tbody></table></div>
+          <p class="kpi-meta">Mô tả thống kê theo từng chiều riêng. Hiệu ứng số giao dịch và hiệu ứng giá trị mỗi giao dịch chỉ cộng khớp trong từng nhóm, không cộng giữa các nhóm hay giữa các chiều. Không suy ra quan hệ nhân quả.</p>
+          <p class="kpi-meta"><strong>Ghi chú phạm vi:</strong> Xếp hạng sản phẩm cấp từng mã hàng chưa được hỗ trợ trong phiên bản này.</p>
+        </div>
+</section>
+<section id="tra-lai">
+<h2>4. Tỷ lệ trả lại &amp; Kiểm định ý nghĩa thống kê</h2>
+<div class="notice-box">
+          <strong>Kết quả kiểm định tổng thể tỷ lệ trả lại:</strong> Q3 5,04% → Q4 5,30% (+0,27 điểm phần trăm); kiểm định z hai tỷ lệ cho p = <strong>0,3859</strong> (chưa đạt ý nghĩa thống kê ở mức 5%). <em>So sánh mô tả, không suy ra quan hệ nhân quả.</em>
+        </div>
+<article class="card chart-card">
+<div class="chart-header"><span class="chart-code">C10</span><h3>Tỷ lệ trả lại theo ngành hàng Q3 và Q4</h3></div>
+<p class="chart-question"><strong>Câu hỏi phân tích:</strong> Tỷ lệ đơn RETURNED trên tổng COMPLETED + RETURNED của từng ngành hàng đổi ra sao?</p>
+<div class="chart-wrap"><svg viewBox="0 0 760 360" role="img" aria-labelledby="svg-col-2y808d-t svg-col-2y808d-d" font-family="inherit" style="width:100%;height:auto;display:block;font-family:inherit"><title id="svg-col-2y808d-t">Tỷ lệ trả lại theo ngành hàng Q3 và Q4</title><desc id="svg-col-2y808d-d">So sánh tỷ lệ trả lại giữa Q3 và Q4 theo từng ngành hàng</desc><text x="78" y="20" font-size="11" fill="#6B7280" font-family="inherit">Tỷ lệ trả lại (%)</text><rect x="78" y="29" width="11" height="11" rx="2" fill="#134287"/><text x="94" y="38" font-size="11" fill="#1F2937" font-family="inherit">Q3 2025</text><rect x="162" y="29" width="11" height="11" rx="2" fill="#5B9BD5"/><text x="178" y="38" font-size="11" fill="#1F2937" font-family="inherit">Q4 2025</text><line x1="78" y1="304.0" x2="736" y2="304.0" stroke="#9CA3AF" stroke-width="1.2"/><text x="70" y="308.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">0,00%</text><line x1="78" y1="242.0" x2="736" y2="242.0" stroke="#E5E7EB" stroke-width="1"/><text x="70" y="246.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">1,68%</text><line x1="78" y1="180.0" x2="736" y2="180.0" stroke="#E5E7EB" stroke-width="1"/><text x="70" y="184.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">3,36%</text><line x1="78" y1="118.0" x2="736" y2="118.0" stroke="#E5E7EB" stroke-width="1"/><text x="70" y="122.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">5,04%</text><line x1="78" y1="56.0" x2="736" y2="56.0" stroke="#E5E7EB" stroke-width="1"/><text x="70" y="60.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">6,72%</text><line x1="78" y1="304.0" x2="736" y2="304.0" stroke="#9CA3AF" stroke-width="1.2"/><text x="160.3" y="340" text-anchor="middle" font-size="11.5" font-weight="600" fill="#111827" font-family="inherit">CHEESE</text><rect x="102.3" y="141.0" width="55.0" height="163.0" rx="3" fill="#134287"/><text x="129.8" y="135.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">4,42%</text><rect x="163.3" y="101.3" width="55.0" height="202.7" rx="3" fill="#5B9BD5"/><text x="190.8" y="95.3" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">5,49%</text><text x="324.8" y="340" text-anchor="middle" font-size="11.5" font-weight="600" fill="#111827" font-family="inherit">FRESH_MILK</text><rect x="266.8" y="102.4" width="55.0" height="201.6" rx="3" fill="#134287"/><text x="294.3" y="96.4" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">5,46%</text><rect x="327.8" y="115.0" width="55.0" height="189.0" rx="3" fill="#5B9BD5"/><text x="355.3" y="109.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">5,12%</text><text x="489.3" y="340" text-anchor="middle" font-size="11.5" font-weight="600" fill="#111827" font-family="inherit">NUT_MILK</text><rect x="431.3" y="104.2" width="55.0" height="199.8" rx="3" fill="#134287"/><text x="458.8" y="98.2" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">5,41%</text><rect x="492.3" y="123.2" width="55.0" height="180.8" rx="3" fill="#5B9BD5"/><text x="519.8" y="117.2" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">4,90%</text><text x="653.8" y="340" text-anchor="middle" font-size="11.5" font-weight="600" fill="#111827" font-family="inherit">YOGURT</text><rect x="595.8" y="126.3" width="55.0" height="177.7" rx="3" fill="#134287"/><text x="623.3" y="120.3" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">4,81%</text><rect x="656.8" y="93.8" width="55.0" height="210.2" rx="3" fill="#5B9BD5"/><text x="684.3" y="87.8" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827" font-family="inherit">5,70%</text></svg></div>
+<details class="data-details"><summary>Xem bảng số liệu</summary><div class="table-wrap"><table><thead><tr><th>Ngành hàng</th><th class="num">Q3 trả / tổng</th><th class="num">Tỷ lệ Q3</th><th class="num">Q4 trả / tổng</th><th class="num">Tỷ lệ Q4</th><th class="num">Cả năm 2025</th><th class="num">Thay đổi</th></tr></thead><tbody><tr><td>CHEESE</td><td class="num">115 / 2.604</td><td class="num">4,42%</td><td class="num">141 / 2.567</td><td class="num">5,49%</td><td class="num">4,92%</td><td class="num">+1,08 điểm phần trăm</td></tr><tr><td>FRESH_MILK</td><td class="num">152 / 2.783</td><td class="num">5,46%</td><td class="num">132 / 2.577</td><td class="num">5,12%</td><td class="num">5,27%</td><td class="num">-0,34 điểm phần trăm</td></tr><tr><td>NUT_MILK</td><td class="num">150 / 2.771</td><td class="num">5,41%</td><td class="num">123 / 2.510</td><td class="num">4,90%</td><td class="num">5,36%</td><td class="num">-0,51 điểm phần trăm</td></tr><tr><td>YOGURT</td><td class="num">127 / 2.638</td><td class="num">4,81%</td><td class="num">145 / 2.546</td><td class="num">5,70%</td><td class="num">5,43%</td><td class="num">+0,88 điểm phần trăm</td></tr></tbody></table></div></details>
+</article>
+<div class="card">
+          <h3>Tỷ lệ trả lại theo nhóm thời gian giao hàng (leadGroup)</h3>
+          <p class="kpi-meta">Cách chia nhóm thời gian giao hàng do nhóm tự chọn (đề bài không quy định). Các mốc nhóm: 0-3 (0-3 ngày); 4-7 (4-7 ngày); 8-14 (8-14 ngày); 15-30 (15-30 ngày); >30 (Trên 30 ngày).</p>
+          <div class="table-wrap"><table><thead><tr><th>Nhóm thời gian giao</th><th class="num">Tỷ lệ trả Q3</th><th class="num">Tỷ lệ trả Q4</th><th class="num">Cả năm 2025</th><th class="num">Thay đổi Q3 → Q4</th></tr></thead><tbody><tr><td>0-3</td><td class="num">5,01%</td><td class="num">4,23%</td><td class="num">5,16%</td><td class="num">-0,78 điểm phần trăm</td></tr><tr><td>4-7</td><td class="num">4,48%</td><td class="num">5,76%</td><td class="num">5,23%</td><td class="num">+1,28 điểm phần trăm</td></tr><tr><td>8-14</td><td class="num">5,24%</td><td class="num">5,27%</td><td class="num">5,20%</td><td class="num">+0,03 điểm phần trăm</td></tr><tr><td>15-30</td><td class="num">5,15%</td><td class="num">5,74%</td><td class="num">5,38%</td><td class="num">+0,58 điểm phần trăm</td></tr><tr><td>&gt;30</td><td class="num">4,95%</td><td class="num">4,79%</td><td class="num">5,10%</td><td class="num">-0,16 điểm phần trăm</td></tr></tbody></table></div>
+        </div>
+<div class="card">
+              <h4>Phân rã đóng góp tỷ lệ trả lại — Theo ngành hàng (category)</h4>
+              <div class="table-wrap"><table><thead><tr><th>Nhóm</th><th class="num">Đóng góp</th><th class="num">Hiệu ứng tỷ lệ</th><th class="num">Hiệu ứng cơ cấu</th><th class="num">p-value</th><th>Ý nghĩa 5%</th></tr></thead><tbody><tr><td>CHEESE</td><td class="num">+0,32 điểm phần trăm</td><td class="num">+0,27 điểm phần trăm</td><td class="num">+0,05 điểm phần trăm</td><td class="num">0,0744</td><td>Không</td></tr><tr><td>YOGURT</td><td class="num">+0,25 điểm phần trăm</td><td class="num">+0,22 điểm phần trăm</td><td class="num">+0,03 điểm phần trăm</td><td class="num">0,1550</td><td>Không</td></tr><tr><td>NUT_MILK</td><td class="num">-0,18 điểm phần trăm</td><td class="num">-0,13 điểm phần trăm</td><td class="num">-0,06 điểm phần trăm</td><td class="num">0,4006</td><td>Không</td></tr><tr><td>FRESH_MILK</td><td class="num">-0,11 điểm phần trăm</td><td class="num">-0,09 điểm phần trăm</td><td class="num">-0,03 điểm phần trăm</td><td class="num">0,5793</td><td>Không</td></tr></tbody></table></div>
+            </div>
+<div class="card">
+              <h4>Phân rã đóng góp tỷ lệ trả lại — Theo vùng (region)</h4>
+              <div class="table-wrap"><table><thead><tr><th>Nhóm</th><th class="num">Đóng góp</th><th class="num">Hiệu ứng tỷ lệ</th><th class="num">Hiệu ứng cơ cấu</th><th class="num">p-value</th><th>Ý nghĩa 5%</th></tr></thead><tbody><tr><td>NAM</td><td class="num">+0,21 điểm phần trăm</td><td class="num">+0,21 điểm phần trăm</td><td class="num">0,00 điểm phần trăm</td><td class="num">0,2494</td><td>Không</td></tr><tr><td>BAC</td><td class="num">+0,10 điểm phần trăm</td><td class="num">+0,10 điểm phần trăm</td><td class="num">0,00 điểm phần trăm</td><td class="num">0,5842</td><td>Không</td></tr><tr><td>TRUNG</td><td class="num">-0,04 điểm phần trăm</td><td class="num">-0,04 điểm phần trăm</td><td class="num">0,00 điểm phần trăm</td><td class="num">0,8070</td><td>Không</td></tr></tbody></table></div>
+            </div>
+<div class="card">
+              <h4>Phân rã đóng góp tỷ lệ trả lại — Theo kênh (channel)</h4>
+              <div class="table-wrap"><table><thead><tr><th>Nhóm</th><th class="num">Đóng góp</th><th class="num">Hiệu ứng tỷ lệ</th><th class="num">Hiệu ứng cơ cấu</th><th class="num">p-value</th><th>Ý nghĩa 5%</th></tr></thead><tbody><tr><td>GENERAL_TRADE</td><td class="num">+0,26 điểm phần trăm</td><td class="num">+0,19 điểm phần trăm</td><td class="num">+0,07 điểm phần trăm</td><td class="num">0,2813</td><td>Không</td></tr><tr><td>MODERN_TRADE</td><td class="num">+0,19 điểm phần trăm</td><td class="num">+0,13 điểm phần trăm</td><td class="num">+0,06 điểm phần trăm</td><td class="num">0,4661</td><td>Không</td></tr><tr><td>DIRECT</td><td class="num">-0,18 điểm phần trăm</td><td class="num">-0,03 điểm phần trăm</td><td class="num">-0,15 điểm phần trăm</td><td class="num">0,8450</td><td>Không</td></tr></tbody></table></div>
+            </div>
+<div class="card">
+              <h4>Phân rã đóng góp tỷ lệ trả lại — Theo phân khúc (segment)</h4>
+              <div class="table-wrap"><table><thead><tr><th>Nhóm</th><th class="num">Đóng góp</th><th class="num">Hiệu ứng tỷ lệ</th><th class="num">Hiệu ứng cơ cấu</th><th class="num">p-value</th><th>Ý nghĩa 5%</th></tr></thead><tbody><tr><td>NEW</td><td class="num">+0,16 điểm phần trăm</td><td class="num">+0,13 điểm phần trăm</td><td class="num">+0,04 điểm phần trăm</td><td class="num">0,4993</td><td>Không</td></tr><tr><td>PRIORITY</td><td class="num">+0,09 điểm phần trăm</td><td class="num">+0,08 điểm phần trăm</td><td class="num">+0,01 điểm phần trăm</td><td class="num">0,6295</td><td>Không</td></tr><tr><td>REGULAR</td><td class="num">+0,01 điểm phần trăm</td><td class="num">+0,05 điểm phần trăm</td><td class="num">-0,04 điểm phần trăm</td><td class="num">0,7583</td><td>Không</td></tr></tbody></table></div>
+            </div>
+<div class="card">
+              <h4>Phân rã đóng góp tỷ lệ trả lại — Theo nhóm thời gian giao (leadGroup)</h4>
+              <div class="table-wrap"><table><thead><tr><th>Nhóm</th><th class="num">Đóng góp</th><th class="num">Hiệu ứng tỷ lệ</th><th class="num">Hiệu ứng cơ cấu</th><th class="num">p-value</th><th>Ý nghĩa 5%</th></tr></thead><tbody><tr><td>15-30</td><td class="num">+0,22 điểm phần trăm</td><td class="num">+0,23 điểm phần trăm</td><td class="num">-0,01 điểm phần trăm</td><td class="num">0,2428</td><td>Không</td></tr><tr><td>4-7</td><td class="num">+0,15 điểm phần trăm</td><td class="num">+0,13 điểm phần trăm</td><td class="num">+0,02 điểm phần trăm</td><td class="num">0,1790</td><td>Không</td></tr><tr><td>&gt;30</td><td class="num">-0,10 điểm phần trăm</td><td class="num">-0,04 điểm phần trăm</td><td class="num">-0,06 điểm phần trăm</td><td class="num">0,7808</td><td>Không</td></tr><tr><td>0-3</td><td class="num">-0,04 điểm phần trăm</td><td class="num">-0,06 điểm phần trăm</td><td class="num">+0,02 điểm phần trăm</td><td class="num">0,4583</td><td>Không</td></tr><tr><td>8-14</td><td class="num">+0,03 điểm phần trăm</td><td class="num">+0,01 điểm phần trăm</td><td class="num">+0,03 điểm phần trăm</td><td class="num">0,9661</td><td>Không</td></tr></tbody></table></div>
+            </div>
+</section>
+<section id="thong-ke">
+<h2>5. Thống kê mô tả (EDA), Tương quan &amp; Ngoại lai</h2>
+<div class="card">
+    <h3>Thống kê mô tả doanh thu mỗi giao dịch COMPLETED</h3>
+    <div class="table-wrap"><table><thead><tr><th>Chỉ số</th><th>Diễn giải định lượng</th></tr></thead><tbody>
+      <tr><td>Số quan sát (n)</td><td>Tập quan sát gồm 39.880 giao dịch COMPLETED; mỗi giao dịch là một dòng (một sản phẩm), không phải một hóa đơn.</td></tr>
+      <tr><td>Trung bình (mean)</td><td>Doanh thu trung bình mỗi giao dịch COMPLETED là 812.901 VNĐ.</td></tr>
+      <tr><td>Trung vị (median)</td><td>Một nửa số giao dịch COMPLETED có doanh thu từ 617.500 VNĐ trở xuống, một nửa từ mức đó trở lên.</td></tr>
+      <tr><td>Độ lệch chuẩn (std)</td><td>Độ lệch chuẩn mẫu (ddof=1) là 1.455.730 VNĐ, bằng 1,79 lần giá trị trung bình, cho thấy doanh thu mỗi giao dịch phân tán rất rộng, lớn hơn cả mức trung bình; độ lệch chuẩn tổng thể (ddof=0) là 1.455.712 VNĐ để đối chiếu.</td></tr>
+      <tr><td>Nhỏ nhất / Lớn nhất</td><td>Giao dịch nhỏ nhất là 33.440 VNĐ; lớn nhất là 79.744.500 VNĐ, gấp 129,14 lần trung vị.</td></tr>
+      <tr><td>Tứ phân vị &amp; IQR</td><td>25% giao dịch có doanh thu không quá 340.860 VNĐ, 75% không quá 1.044.767,5 VNĐ; khoảng tứ phân vị (IQR) là 703.907,5 VNĐ.</td></tr>
+      <tr><td>Hàng rào ngoại lai</td><td>Hàng rào trên (P75 + 1,5 × IQR) là 2.100.628,75 VNĐ; 1.322 giao dịch vượt hàng rào này, đều hợp lệ nên được giữ lại, không loại.</td></tr>
+    </tbody></table></div>
+    <p>Trung bình (812.901 VNĐ) cao hơn trung vị (617.500 VNĐ) 31,64%: phân phối lệch phải, một số ít giao dịch rất lớn (lớn nhất 79.744.500 VNĐ) làm trung bình cao hơn trung vị; vì vậy trung vị phản ánh giao dịch điển hình tốt hơn.</p>
+  </div>
+<article class="card chart-card">
+<div class="chart-header"><span class="chart-code">C11</span><h3>Phân bố histogram doanh thu mỗi giao dịch COMPLETED</h3></div>
+<p class="chart-question"><strong>Câu hỏi phân tích:</strong> Giao dịch tập trung ở các mức giá trị nào trên toàn năm?</p>
+<div class="chart-wrap"><svg viewBox="0 0 800 350" role="img" aria-labelledby="svg-hist-1vbvylv-t svg-hist-1vbvylv-d" font-family="inherit" style="width:100%;height:auto;display:block;font-family:inherit"><title id="svg-hist-1vbvylv-t">Phân bố doanh thu mỗi giao dịch COMPLETED</title><desc id="svg-hist-1vbvylv-d">Histogram 9 khoảng giá trị doanh thu mỗi giao dịch COMPLETED</desc><text x="72" y="20" font-size="11" fill="#6B7280" font-family="inherit">Số giao dịch COMPLETED</text><line x1="72" y1="282.0" x2="778" y2="282.0" stroke="#9CA3AF" stroke-width="1.2"/><text x="64" y="286.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">0</text><line x1="72" y1="222.0" x2="778" y2="222.0" stroke="#E5E7EB" stroke-width="1"/><text x="64" y="226.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">2.877</text><line x1="72" y1="162.0" x2="778" y2="162.0" stroke="#E5E7EB" stroke-width="1"/><text x="64" y="166.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">5.755</text><line x1="72" y1="102.0" x2="778" y2="102.0" stroke="#E5E7EB" stroke-width="1"/><text x="64" y="106.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">8.632</text><line x1="72" y1="42.0" x2="778" y2="42.0" stroke="#E5E7EB" stroke-width="1"/><text x="64" y="46.0" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="inherit">11.509</text><rect x="78.3" y="155.8" width="65.9" height="126.2" rx="2" fill="#134287"/><text x="111.2" y="149.8" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0F294A" font-family="inherit">6.053</text><text x="111.2" y="324" text-anchor="middle" font-size="10" fill="#111827" font-family="inherit">[0, 250k)</text><rect x="156.7" y="73.3" width="65.9" height="208.7" rx="2" fill="#134287"/><text x="189.7" y="67.3" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0F294A" font-family="inherit">10.008</text><text x="189.7" y="324" text-anchor="middle" font-size="10" fill="#111827" font-family="inherit">[250k, 500k)</text><rect x="235.2" y="126.8" width="65.9" height="155.2" rx="2" fill="#134287"/><text x="268.1" y="120.8" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0F294A" font-family="inherit">7.443</text><text x="268.1" y="324" text-anchor="middle" font-size="10" fill="#111827" font-family="inherit">[500k, 750k)</text><rect x="313.6" y="167.1" width="65.9" height="114.9" rx="2" fill="#134287"/><text x="346.6" y="161.1" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0F294A" font-family="inherit">5.508</text><text x="346.6" y="324" text-anchor="middle" font-size="10" fill="#111827" font-family="inherit">[750k, 1M)</text><rect x="392.1" y="149.4" width="65.9" height="132.6" rx="2" fill="#134287"/><text x="425.0" y="143.4" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0F294A" font-family="inherit">6.361</text><text x="425.0" y="324" text-anchor="middle" font-size="10" fill="#111827" font-family="inherit">[1M, 1.5M)</text><rect x="470.5" y="222.7" width="65.9" height="59.3" rx="2" fill="#134287"/><text x="503.4" y="216.7" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0F294A" font-family="inherit">2.845</text><text x="503.4" y="324" text-anchor="middle" font-size="10" fill="#111827" font-family="inherit">[1.5M, 2M)</text><rect x="548.9" y="249.9" width="65.9" height="32.1" rx="2" fill="#134287"/><text x="581.9" y="243.9" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0F294A" font-family="inherit">1.538</text><text x="581.9" y="324" text-anchor="middle" font-size="10" fill="#111827" font-family="inherit">[2M, 3M)</text><rect x="627.4" y="281.0" width="65.9" height="1.5" rx="2" fill="#134287"/><text x="660.3" y="275.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0F294A" font-family="inherit">50</text><text x="660.3" y="324" text-anchor="middle" font-size="10" fill="#111827" font-family="inherit">[3M, 5M)</text><rect x="705.8" y="280.5" width="65.9" height="1.5" rx="2" fill="#134287"/><text x="738.8" y="274.5" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0F294A" font-family="inherit">74</text><text x="738.8" y="324" text-anchor="middle" font-size="10" fill="#111827" font-family="inherit">&gt;= 5M</text></svg></div>
+<details class="data-details"><summary>Xem bảng số liệu</summary><div class="table-wrap"><table><thead><tr><th>Khoảng giá trị</th><th class="num">Số giao dịch</th><th class="num">Tỷ trọng</th></tr></thead><tbody><tr><td>[0, 250k)</td><td class="num">6.053</td><td class="num">15,18%</td></tr><tr><td>[250k, 500k)</td><td class="num">10.008</td><td class="num">25,10%</td></tr><tr><td>[500k, 750k)</td><td class="num">7.443</td><td class="num">18,66%</td></tr><tr><td>[750k, 1M)</td><td class="num">5.508</td><td class="num">13,81%</td></tr><tr><td>[1M, 1.5M)</td><td class="num">6.361</td><td class="num">15,95%</td></tr><tr><td>[1.5M, 2M)</td><td class="num">2.845</td><td class="num">7,13%</td></tr><tr><td>[2M, 3M)</td><td class="num">1.538</td><td class="num">3,86%</td></tr><tr><td>[3M, 5M)</td><td class="num">50</td><td class="num">0,13%</td></tr><tr><td>&gt;= 5M</td><td class="num">74</td><td class="num">0,19%</td></tr></tbody></table></div></details>
+</article>
+<article class="card chart-card">
+<div class="chart-header"><span class="chart-code">C12</span><h3>Biểu đồ hộp (Box plot) doanh thu mỗi giao dịch COMPLETED</h3></div>
+<p class="chart-question"><strong>Câu hỏi phân tích:</strong> Khoảng tứ phân vị, trung vị và ngoại lai vượt hàng rào trên nằm ở đâu?</p>
+<div class="chart-wrap"><svg viewBox="0 0 780 270" role="img" aria-labelledby="svg-box-rwpxoj-t svg-box-rwpxoj-d" font-family="inherit" style="width:100%;height:auto;display:block;font-family:inherit"><title id="svg-box-rwpxoj-t">Biểu đồ hộp doanh thu mỗi giao dịch COMPLETED</title><desc id="svg-box-rwpxoj-d">Biểu đồ hộp thể hiện P25, trung vị, P75, hàng rào Tukey và ghi chú giá trị tối đa</desc><text x="40" y="22" font-size="11" fill="#6B7280" font-family="inherit">Trục 0 đến 1,15 × hàng rào trên (VNĐ mỗi giao dịch COMPLETED)</text><line x1="40.0" y1="44" x2="40.0" y2="206" stroke="#E5E7EB" stroke-width="1"/><text x="40.0" y="224" text-anchor="middle" font-size="10.5" fill="#6B7280" font-family="inherit">0</text><line x1="216.0" y1="44" x2="216.0" y2="206" stroke="#E5E7EB" stroke-width="1"/><text x="216.0" y="224" text-anchor="middle" font-size="10.5" fill="#6B7280" font-family="inherit">603.930,77</text><line x1="392.0" y1="44" x2="392.0" y2="206" stroke="#E5E7EB" stroke-width="1"/><text x="392.0" y="224" text-anchor="middle" font-size="10.5" fill="#6B7280" font-family="inherit">1.207.861,53</text><line x1="568.0" y1="44" x2="568.0" y2="206" stroke="#E5E7EB" stroke-width="1"/><text x="568.0" y="224" text-anchor="middle" font-size="10.5" fill="#6B7280" font-family="inherit">1.811.792,3</text><line x1="744.0" y1="44" x2="744.0" y2="206" stroke="#E5E7EB" stroke-width="1"/><text x="744.0" y="224" text-anchor="middle" font-size="10.5" fill="#6B7280" font-family="inherit">2.415.723,06</text><line x1="40" y1="206" x2="744" y2="206" stroke="#9CA3AF" stroke-width="1.2"/><line x1="652.2" y1="44" x2="652.2" y2="206" stroke="#D9531E" stroke-dasharray="4 3" stroke-width="1.5"/><text x="652.2" y="36" text-anchor="middle" font-size="10.5" font-weight="600" fill="#D9531E" font-family="inherit">Hàng rào trên: 2.100.628,75</text><line x1="49.7" y1="128" x2="139.3" y2="128" stroke="#0F294A" stroke-width="2"/><line x1="49.7" y1="114" x2="49.7" y2="142" stroke="#0F294A" stroke-width="2"/><line x1="344.5" y1="128" x2="652.2" y2="128" stroke="#0F294A" stroke-width="2"/><line x1="652.2" y1="114" x2="652.2" y2="142" stroke="#0F294A" stroke-width="2"/><rect x="139.3" y="101.0" width="205.1" height="54" rx="3" fill="#5B9BD5" fill-opacity="0.32" stroke="#134287" stroke-width="2"/><line x1="220.0" y1="101.0" x2="220.0" y2="155.0" stroke="#0F294A" stroke-width="3"/><text x="220.0" y="91" text-anchor="middle" font-size="11" font-weight="700" fill="#0F294A" font-family="inherit">Trung vị: 617.500</text><text x="139.3" y="171" text-anchor="end" font-size="10.5" fill="#134287" font-family="inherit">P25: 340.860</text><text x="344.5" y="171" text-anchor="start" font-size="10.5" fill="#134287" font-family="inherit">P75: 1.044.767,5</text><text x="49.7" y="91" text-anchor="start" font-size="10" fill="#6B7280" font-family="inherit">Râu dưới: 33.440</text><text x="744" y="256" text-anchor="end" font-size="11" font-weight="600" fill="#D9531E" font-family="inherit">Ngoài trục: tối đa 79.744.500 | Vượt hàng rào trên: 1.322 giao dịch</text></svg></div>
+<details class="data-details"><summary>Xem bảng số liệu</summary><div class="table-wrap"><table><thead><tr><th>Chỉ tiêu phân bố</th><th class="num">Giá trị (VNĐ)</th></tr></thead><tbody>
+      <tr><td>Tối thiểu (min)</td><td class="num">33.440</td></tr>
+      <tr><td>Râu dưới / P25</td><td class="num">340.860</td></tr>
+      <tr><td>Trung vị (P50)</td><td class="num">617.500</td></tr>
+      <tr><td>Trung bình (mean)</td><td class="num">812.901</td></tr>
+      <tr><td>P75</td><td class="num">1.044.767,5</td></tr>
+      <tr><td>Hàng rào trên (upperFence)</td><td class="num">2.100.628,75</td></tr>
+      <tr><td>Tối đa (max)</td><td class="num">79.744.500</td></tr>
+      <tr><td>Số giao dịch vượt hàng rào trên</td><td class="num">1.322</td></tr>
+    </tbody></table></div></details>
+</article>
+<div class="card">
+    <h3>Tương quan giữa thời gian giao và điểm sự kiện &amp; 3 giả thuyết mô tả</h3>
+    <p>Giữa lead_days và event_score_mean trên 29.887 cặp hợp lệ: Spearman -0,0063 (chỉ số chính), Pearson -0,0059; tương quan rất yếu, không có tín hiệu đơn điệu đáng kể. Hệ số tương quan chỉ đo mức đồng biến, không chứng minh quan hệ nhân quả.</p>
+    <p class="kpi-meta">Báo cả hai. Spearman là chỉ số chính vì event_score_mean là trung bình của điểm thứ bậc 1–5, không có phân phối chuẩn, lead_days là số nguyên có nhiều giá trị trùng; Pearson chỉ đo quan hệ tuyến tính và nhạy với ngoại lai.</p>
+    <div class="table-wrap"><table><thead><tr><th>Mã</th><th>Giả thuyết</th><th>Quan sát thực nghiệm</th><th>Đánh giá</th><th>Giới hạn</th></tr></thead><tbody><tr><td><strong>H1</strong></td><td>Thời gian giao (lead_days) dài hơn không đi cùng điểm sự kiện thấp hơn.</td><td>Spearman -0,0063 (|ρ| &lt; 0,1); điểm sự kiện trung bình nhóm 0-3 ngày là 3,0405 so với 2,9964 ở nhóm &gt;30 ngày: không thấy dấu hiệu giao lâu đi cùng điểm thấp hơn.</td><td><span class="badge badge-rule">phù hợp với dữ liệu quan sát</span></td><td>Mô tả thống kê trên dữ liệu quan sát, chưa kiểm định và không suy ra nhân quả.</td></tr><tr><td><strong>H2</strong></td><td>FRESH_MILK có giá trị đơn trung vị thấp hơn các ngành hàng còn lại.</td><td>Trung vị doanh thu mỗi giao dịch của FRESH_MILK là 561.600 VNĐ, so với CHEESE: 658.350 VNĐ; NUT_MILK: 633.600 VNĐ; YOGURT: 626.220 VNĐ.</td><td><span class="badge badge-rule">phù hợp với dữ liệu quan sát</span></td><td>Mô tả thống kê trên dữ liệu quan sát, chưa kiểm định và không suy ra nhân quả.</td></tr><tr><td><strong>H3</strong></td><td>Dải chiết khấu cao hơn đi cùng giá trị đơn trung bình thấp hơn.</td><td>Doanh thu trung bình giảm dần qua các dải chiết khấu, từ 860.250 VNĐ (B0: 0) xuống 627.071 VNĐ (B4: &gt;0.15); số lượng trung bình mỗi giao dịch đổi từ 22,80 sang 20,85; mức giảm doanh thu một phần đến từ công thức doanh thu có thừa số (1 − discount_rate).</td><td><span class="badge badge-rule">phù hợp với dữ liệu quan sát</span></td><td>Mô tả thống kê trên dữ liệu quan sát, chưa kiểm định và không suy ra nhân quả.</td></tr></tbody></table></div>
+  </div>
+<div class="card">
+    <h3>Top 5 giao dịch ngoại lai có doanh thu cao nhất</h3>
+    <p class="kpi-meta"><strong>Chính sách ngoại lai:</strong> Ngoại lai hợp lệ về mặt nghiệp vụ (đủ khóa, số lượng và giá hợp lệ) được giữ nguyên, không xóa, không thay thế.</p>
+    <div class="table-wrap"><table><thead><tr><th>Mã giao dịch</th><th class="num">Doanh thu (VNĐ)</th><th class="num">Số lượng</th><th class="num">Đơn giá (VNĐ)</th><th class="num">Chiết khấu</th><th>Ngành hàng</th><th>Kênh</th><th>Vùng</th><th class="num">Bội số trung vị</th></tr></thead><tbody><tr><td><code>D03-003647</code></td><td class="num">79.744.500</td><td class="num">1.650</td><td class="num">53.700</td><td class="num">10,00%</td><td>CHEESE</td><td>MODERN_TRADE</td><td>BAC</td><td class="num">129,14</td></tr><tr><td><code>D03-007294</code></td><td class="num">77.760.000</td><td class="num">1.800</td><td class="num">48.000</td><td class="num">10,00%</td><td>NUT_MILK</td><td>DIRECT</td><td>TRUNG</td><td class="num">125,93</td></tr><tr><td><code>D03-017714</code></td><td class="num">75.543.600</td><td class="num">1.650</td><td class="num">47.200</td><td class="num">3,00%</td><td>CHEESE</td><td>MODERN_TRADE</td><td>BAC</td><td class="num">122,34</td></tr><tr><td><code>D03-002084</code></td><td class="num">66.555.000</td><td class="num">1.800</td><td class="num">43.500</td><td class="num">15,00%</td><td>YOGURT</td><td>MODERN_TRADE</td><td>BAC</td><td class="num">107,78</td></tr><tr><td><code>D03-004689</code></td><td class="num">57.996.000</td><td class="num">1.200</td><td class="num">53.700</td><td class="num">10,00%</td><td>FRESH_MILK</td><td>MODERN_TRADE</td><td>BAC</td><td class="num">93,92</td></tr></tbody></table></div>
+  </div>
+</section>
+<section id="insight">
+<h2>6. Insight trọng tâm &amp; Đề xuất hành động</h2>
+<article class="card insight-card">
+                <div class="kpi-meta"><strong>I1 — DOANH THU</strong></div>
+                <h3>Doanh thu Q4 giảm 14,16% so với Q3; mức giảm tập trung ở ngành hàng FRESH_MILK và kênh DIRECT</h3>
+                <p><strong>Phát hiện chính:</strong> Doanh thu ghi nhận đổi từ 8.489.471.127 VNĐ (Q3) sang 7.287.347.118 VNĐ (Q4), chênh lệch -1.202.124.009 VNĐ (-14,16%).</p>
+                <p><strong>Bằng chứng định lượng:</strong></p>
+                <ul><li>Theo ngành hàng: FRESH_MILK đổi -862.628.393 VNĐ (-40,58%), chiếm 71,76% tổng chênh lệch.</li><li>Theo kênh: DIRECT đổi -827.906.139 VNĐ (-30,39%), chiếm 68,87% tổng chênh lệch.</li><li>Theo vùng: TRUNG đổi -518.094.976 VNĐ (-17,45%), chiếm 43,10% tổng chênh lệch.</li><li>Theo phân khúc: REGULAR đổi -508.939.908 VNĐ (-17,58%), chiếm 42,34% tổng chênh lệch.</li><li>Trong FRESH_MILK: số giao dịch COMPLETED 2.631 → 2.445; giá trị mỗi giao dịch bình quân 807.999 → 516.653 VNĐ (-36,06%); hiệu ứng giá trị mỗi giao dịch là 82,58% và hiệu ứng số giao dịch là 17,42% của chênh lệch nhóm; số lượng trung bình mỗi giao dịch 22,95 → 15,70 (-31,61%); đơn giá trung bình 37.509 → 37.428 VNĐ.</li></ul>
+                <p><strong>Ý nghĩa kinh doanh:</strong> Doanh thu giảm không đều: một ngành hàng và một kênh chiếm phần lớn chênh lệch. Cần phân biệt chênh lệch đến từ số giao dịch hay từ giá trị mỗi giao dịch trước khi chọn biện pháp.</p>
+                <p><strong>Điều cần kiểm tra tiếp:</strong></p>
+                <ul><li>Đối chiếu FRESH_MILK theo đại lý và theo tuần để xác định phạm vi giảm.</li><li>Kiểm tra thông tin ngoài dữ liệu (khuyến mại, mùa vụ, tồn kho) vì dữ liệu hiện tại không cho biết lý do.</li></ul>
+                <p class="kpi-meta"><strong>Giới hạn:</strong> Phân rã doanh thu được làm riêng cho từng chiều; không cộng đóng góp giữa các chiều. Mô tả thống kê, không suy ra quan hệ nhân quả.</p>
+              </article>
+<article class="card insight-card">
+                <div class="kpi-meta"><strong>I2 — HỦY ĐƠN, CHIẾT KHẤU VÀ BIÊN LỢI NHUẬN</strong></div>
+                <h3>Kênh DIRECT có tỷ lệ hủy đơn tăng mạnh nhất (6,10% → 15,02%) và chiết khấu trung bình thay đổi cùng kỳ</h3>
+                <p><strong>Phát hiện chính:</strong> Tỷ lệ giao dịch CANCELLED toàn công ty đổi từ 5,88% (Q3) sang 9,20% (Q4), +3,32 điểm phần trăm; biên lợi nhuận gộp đổi từ 29,22% sang 24,72% (-4,50 điểm phần trăm).</p>
+                <p><strong>Bằng chứng định lượng:</strong></p>
+                <ul><li>Kênh DIRECT: tỷ lệ hủy 6,10% → 15,02% (+8,92 điểm phần trăm); chiết khấu trung bình 6,93% → 18,93% (+12,00 điểm phần trăm); giá trị mỗi giao dịch bình quân 802.182 → 641.727 VNĐ (-20,00%).</li><li>Các kênh còn lại: GENERAL_TRADE tỷ lệ hủy +1,22 điểm phần trăm, chiết khấu trung bình +0,03 điểm phần trăm; MODERN_TRADE tỷ lệ hủy -0,05 điểm phần trăm, chiết khấu trung bình +0,08 điểm phần trăm.</li><li>Riêng giao dịch FRESH_MILK của kênh DIRECT: số lượng trung bình mỗi giao dịch 21,99 → 14,61, tỷ lệ hủy 4,85% → 13,63%.</li></ul>
+                <p><strong>Ý nghĩa kinh doanh:</strong> Ở kênh DIRECT, chiết khấu trung bình, tỷ lệ hủy đơn và giá trị mỗi giao dịch đổi cùng kỳ, trong khi biên lợi nhuận gộp toàn công ty đổi theo; các kênh khác ít đổi hơn. Đây là dấu hiệu cần ưu tiên kiểm tra, chưa phải kết luận về lý do.</p>
+                <p><strong>Điều cần kiểm tra tiếp:</strong></p>
+                <ul><li>Rà soát chương trình chiết khấu của kênh DIRECT trong Q4 (đại lý áp dụng, mức chiết khấu, thời điểm).</li><li>Bổ sung dữ liệu lý do hủy đơn vì dữ liệu hiện tại không có.</li></ul>
+                <p class="kpi-meta"><strong>Giới hạn:</strong> Tỷ lệ hủy tính theo số giao dịch (CANCELLED chia tổng số giao dịch). Hai hiện tượng xảy ra cùng kênh và cùng kỳ chưa đủ để kết luận hiện tượng này làm đổi hiện tượng kia.</p>
+              </article>
+<article class="card insight-card">
+                <div class="kpi-meta"><strong>I3 — TỶ LỆ TRẢ LẠI</strong></div>
+                <h3>Tỷ lệ trả lại gần như không đổi (5,04% → 5,30%) và không nhóm nào giải thích được thay đổi</h3>
+                <p><strong>Phát hiện chính:</strong> Tỷ lệ trả lại (RETURNED chia tổng COMPLETED và RETURNED) là 5,04% ở Q3 và 5,30% ở Q4, đổi +0,27 điểm phần trăm; kiểm định hai tỷ lệ cho p = 0,3859 (chưa đạt ý nghĩa thống kê ở mức 5%).</p>
+                <p><strong>Bằng chứng định lượng:</strong></p>
+                <ul><li>Trong 18 phép kiểm định theo nhóm (ngành hàng, vùng, kênh, phân khúc, nhóm thời gian giao), có 0 nhóm có p &lt; 0,05.</li><li>Nhóm đóng góp lớn nhất (theo giá trị tuyệt đối) vào thay đổi của tỷ lệ trả lại: ngành hàng CHEESE +0,32 điểm phần trăm; vùng NAM +0,21 điểm phần trăm; kênh GENERAL_TRADE +0,26 điểm phần trăm; phân khúc NEW +0,16 điểm phần trăm; nhóm thời gian giao 15-30 +0,22 điểm phần trăm.</li><li>Tỷ lệ trả lại cả năm theo nhóm thời gian giao nằm trong khoảng 5,10% đến 5,38%.</li><li>Spearman giữa lead_days và event_score_mean là -0,0063 trên 29.887 cặp (tương quan rất yếu, không có tín hiệu đơn điệu đáng kể).</li></ul>
+                <p><strong>Ý nghĩa kinh doanh:</strong> Doanh thu đổi nhiều nhưng tỷ lệ trả lại đổi rất ít và không tập trung ở nhóm nào; chưa có cơ sở để ưu tiên xử lý hàng trả lại trước doanh thu và đơn hủy.</p>
+                <p><strong>Điều cần kiểm tra tiếp:</strong></p>
+                <ul><li>Theo dõi tỷ lệ trả lại hàng tháng để xem có xu hướng rõ hơn khi có thêm dữ liệu.</li></ul>
+                <p class="kpi-meta"><strong>Giới hạn:</strong> So sánh mô tả, không suy ra quan hệ nhân quả (đặc biệt không suy ra giao chậm làm tăng trả hàng). Kiểm định từng nhóm là so sánh nhiều lần nên cần thận trọng khi diễn giải mức p.</p>
+              </article>
+<article class="card action-card">
+                <h3>A1 — Rà soát chiết khấu và đơn hủy của kênh DIRECT</h3>
+                <p><strong>Bộ phận phụ trách:</strong> Kinh doanh &amp; Thương mại | <strong>Đối tượng:</strong> Đại lý và đội kinh doanh kênh DIRECT</p>
+                <p><strong>Các bước thực hiện:</strong></p>
+                <ol><li>Lập danh sách đại lý kênh DIRECT có chiết khấu trung bình Q4 cao nhất và số đơn hủy nhiều nhất (dữ liệu có mã đại lý trong bộ giao dịch).</li><li>Đối chiếu chính sách chiết khấu đã ban hành trong Q4 với mức chiết khấu thực tế và ghi nhận lý do hủy từ phía bán hàng.</li><li>Quyết định điều chỉnh mức chiết khấu hoặc quy trình xác nhận đơn cho nhóm đại lý bất thường.</li></ol>
+                <p><strong>KPI theo dõi:</strong></p>
+                <ul><li>Chiết khấu trung bình kênh DIRECT: hiện 18,93% (Q3 6,93%)</li><li>Tỷ lệ hủy đơn kênh DIRECT: hiện 15,02% (Q3 6,10%)</li><li>Biên lợi nhuận gộp toàn công ty: hiện 24,72% (Q3 29,22%)</li></ul>
+                <p class="kpi-meta"><strong>Tham chiếu:</strong> I2 | <strong>Giới hạn:</strong> Dữ liệu không ghi lý do hủy hay quyết định chiết khấu; cần thông tin nội bộ để xác nhận trước khi đổi chính sách. Mục tiêu cho từng KPI do doanh nghiệp tự đặt; báo cáo này chỉ cung cấp mốc Q3 và Q4.</p>
+              </article>
+<article class="card action-card">
+                <h3>A2 — Theo dõi kích thước đơn hàng của ngành FRESH_MILK</h3>
+                <p><strong>Bộ phận phụ trách:</strong> Marketing &amp; Danh mục sản phẩm | <strong>Đối tượng:</strong> Danh mục FRESH_MILK và các đại lý đặt hàng ngành này</p>
+                <p><strong>Các bước thực hiện:</strong></p>
+                <ol><li>So sánh số lượng trung bình mỗi giao dịch của FRESH_MILK theo kênh và theo đại lý giữa Q3 và Q4 (hiện 22,95 → 15,70).</li><li>Xác định nhóm đại lý giảm số lượng đặt nhiều nhất và trao đổi với họ về nhu cầu, tồn kho và lịch giao.</li><li>Thử một chương trình đặt hàng theo gói số lượng cho nhóm đại lý đó và so sánh với nhóm đối chứng.</li></ol>
+                <p><strong>KPI theo dõi:</strong></p>
+                <ul><li>Số lượng trung bình mỗi giao dịch COMPLETED của FRESH_MILK (Q3 22,95, Q4 15,70)</li><li>Giá trị mỗi giao dịch bình quân của FRESH_MILK (Q3 807.999, Q4 516.653 VNĐ)</li><li>Doanh thu FRESH_MILK theo tháng</li></ul>
+                <p class="kpi-meta"><strong>Tham chiếu:</strong> I1 | <strong>Giới hạn:</strong> Chưa biết lý do thay đổi (mùa vụ, tồn kho, cạnh tranh, chương trình khuyến mại) vì dữ liệu không có; chương trình thử nghiệm cần nhóm đối chứng mới đánh giá được hiệu quả.</p>
+              </article>
+</section>
+<section id="du-lieu">
+<h2>7. Kiểm toán chất lượng dữ liệu &amp; Đối soát</h2>
+<div class="card">
+    <h3>Đối soát tổng thể và theo từng tệp</h3>
+    <div class="table-wrap"><table><thead><tr><th>Nguồn / Tệp</th><th class="num">Dòng thô</th><th class="num">Sạch</th><th class="num">Cách ly</th><th class="num">Bản dư</th></tr></thead><tbody>
+      <tr><td>source_A.csv</td><td class="num">24.000</td><td class="num">22.560</td><td class="num">1.440</td><td class="num">0</td></tr><tr><td>source_B.csv</td><td class="num">24.480</td><td class="num">22.560</td><td class="num">1.440</td><td class="num">480</td></tr>
+    </tbody><tfoot>
+      <tr><th>Tổng cộng (tỷ lệ sạch 93,07%)</th><th class="num">48.480</th><th class="num">45.120</th><th class="num">2.880</th><th class="num">480</th></tr>
+    </tfoot></table></div>
+  </div>
+<div class="card">
+    <h3>Lý do cách ly theo tệp</h3>
+    <div class="table-wrap"><table><thead><tr><th>Lý do cách ly</th><th class="num">source_A.csv</th><th class="num">source_B.csv</th><th class="num">Tổng</th></tr></thead><tbody><tr><td><code>BAD_DATE</code></td><td class="num">0</td><td class="num">480</td><td class="num">480</td></tr><tr><td><code>BAD_discount_rate</code></td><td class="num">480</td><td class="num">0</td><td class="num">480</td></tr><tr><td><code>BAD_quantity</code></td><td class="num">0</td><td class="num">480</td><td class="num">480</td></tr><tr><td><code>FK_product_id</code></td><td class="num">480</td><td class="num">0</td><td class="num">480</td></tr><tr><td><code>MISSING_branch_id</code></td><td class="num">0</td><td class="num">480</td><td class="num">480</td></tr><tr><td><code>NOT_NUMERIC_unit_price</code></td><td class="num">480</td><td class="num">0</td><td class="num">480</td></tr></tbody></table></div>
+  </div>
+<div class="card">
+    <h3>Chuẩn hóa trước làm sạch</h3>
+    <div class="table-wrap"><table><thead><tr><th>Tệp</th><th class="num">Ngày không ISO</th><th class="num">Số có dấu phẩy</th><th class="num">Mã thừa khoảng trắng</th><th class="num">Mã không viết hoa</th></tr></thead><tbody><tr><td>source_A.csv</td><td class="num">0</td><td class="num">480</td><td class="num">480</td><td class="num">480</td></tr><tr><td>source_B.csv</td><td class="num">480</td><td class="num">0</td><td class="num">0</td><td class="num">480</td></tr></tbody></table></div>
+  </div>
+<div class="card">
+    <h3>Kết quả Gate 1 từng tệp và Gate 2</h3>
+    <div class="table-wrap"><table><thead><tr><th>Tệp / Cổng</th><th>Trạng thái</th><th class="num">Số dòng</th><th class="num">Số cột chuẩn</th><th>Chi tiết / Cảnh báo</th></tr></thead><tbody>
+      <tr><td>Gate 1 — source_A.csv</td><td><span class="badge badge-ok">Đạt</span></td><td class="num">24.000</td><td class="num">12</td><td>Đủ 12 cột bắt buộc, không lỗi cấu trúc</td></tr><tr><td>Gate 1 — source_B.csv</td><td><span class="badge badge-ok">Đạt</span></td><td class="num">24.480</td><td class="num">12</td><td>Đủ 12 cột bắt buộc, không lỗi cấu trúc</td></tr>
+      <tr><td>Gate 2 — Ngưỡng sạch</td><td><span class="badge badge-ok">Đạt</span></td><td class="num">45.120</td><td class="num">39.880 COMPLETED</td><td>Q3: 11.470, Q4: 11.233</td></tr>
+    </tbody></table></div>
+  </div>
+<div class="card">
+    <h3>Toàn bộ các chốt kiểm tra của Agent</h3>
+    <div class="table-wrap"><table><thead><tr><th>Mã chốt</th><th>Bước</th><th>Mức độ</th><th>Kết quả</th><th>Chi tiết</th></tr></thead><tbody><tr><td><code>CP_GATE1</code></td><td>skill_data_preparation</td><td>blocker</td><td><span class="badge badge-ok">Đạt</span></td><td>2 tệp đạt Gate 1 (rawTotal=48480).</td></tr><tr><td><code>CP_RECONCILIATION</code></td><td>skill_data_preparation</td><td>blocker</td><td><span class="badge badge-ok">Đạt</span></td><td>48480 = clean 45120 + quarantine 2880 + duplicates 480 (balanced=true).</td></tr><tr><td><code>CP_JOIN_INTEGRITY</code></td><td>skill_data_preparation</td><td>blocker</td><td><span class="badge badge-ok">Đạt</span></td><td>uniqueRecordIds=true, fanOutFree=true, eventJoinConsistent=true, revenueReconciled=true.</td></tr><tr><td><code>CP_GATE2</code></td><td>skill_data_preparation</td><td>blocker</td><td><span class="badge badge-ok">Đạt</span></td><td>Gate 2 đạt (clean=45120, completed=39880).</td></tr><tr><td><code>CP_GATE2_SOFT</code></td><td>skill_data_preparation</td><td>warning</td><td><span class="badge badge-ok">Đạt</span></td><td>Không có cảnh báo mềm từ Gate 2.</td></tr><tr><td><code>EDA_HISTOGRAM_SUM</code></td><td>skill_eda</td><td>blocker</td><td><span class="badge badge-ok">Đạt</span></td><td>Tổng histogram=39880 / n=39880.</td></tr><tr><td><code>EDA_MONTHLY_SUM</code></td><td>skill_eda</td><td>blocker</td><td><span class="badge badge-ok">Đạt</span></td><td>Tổng doanh thu 12 tháng 2025=32418510810.</td></tr><tr><td><code>EDA_CORRELATION_VALID</code></td><td>skill_eda</td><td>warning</td><td><span class="badge badge-ok">Đạt</span></td><td>pairs=29887, spearman=-0.006295207362095331.</td></tr><tr><td><code>KPI_TARGET_JOIN</code></td><td>skill_kpi</td><td>info</td><td><span class="badge badge-ok">Đạt</span></td><td>Khớp 360 khóa (tháng, chi nhánh); doanh thu chưa có chỉ tiêu unmatchedRevenue=0.</td></tr><tr><td><code>KPI_NA_EXPLAINED</code></td><td>skill_kpi</td><td>warning</td><td><span class="badge badge-ok">Đạt</span></td><td>Mọi chỉ số NA (không có giá trị) (nếu có) đều có lý do trong naReasons.</td></tr><tr><td><code>CP_DECOMPOSITION</code></td><td>skill_diagnosis</td><td>blocker</td><td><span class="badge badge-ok">Đạt</span></td><td>Cả 4 chiều phân rã (region, channel, category, segment) đối soát riêng từng chiều khớp totalDelta=-1202124009.</td></tr><tr><td><code>CP_ATTRIBUTION</code></td><td>skill_diagnosis</td><td>blocker</td><td><span class="badge badge-ok">Đạt</span></td><td>Cả 5 chiều phân rã tỷ lệ trả lại khớp deltaTotalPP=0.2650182711098521.</td></tr><tr><td><code>CP_COMPARABLE_Q3_Q4</code></td><td>skill_diagnosis</td><td>warning</td><td><span class="badge badge-ok">Đạt</span></td><td>Đủ dữ liệu Q3 và Q4 để so sánh và chẩn đoán biến động.</td></tr></tbody></table></div>
+  </div>
+<div class="card">
+    <h3>Đối soát trước khi xuất</h3>
+    <div class="table-wrap"><table><thead><tr><th>Mã</th><th>Nội dung kiểm tra</th><th>Kết quả</th><th>Chi tiết</th></tr></thead><tbody><tr><td><code>R1</code></td><td>Tổng 12 tháng EDA khớp doanh thu cả năm 2025</td><td><span class="badge badge-ok">Đạt</span></td><td>sum(monthlyRevenue)=32.418.510.810, kpis.year2025.revenue=32.418.510.810</td></tr><tr><td><code>R2</code></td><td>Tổng số đếm histogram khớp n (COMPLETED)</td><td><span class="badge badge-ok">Đạt</span></td><td>sum(histogram.count)=39.880, eda.summary.n=39.880</td></tr><tr><td><code>R3</code></td><td>Doanh thu Q3 và Q4 giữa KPI và nhân tố khớp nhau</td><td><span class="badge badge-ok">Đạt</span></td><td>Q3 KPI=8.489.471.127 / Drivers=8.489.471.127; Q4 KPI=7.287.347.118 / Drivers=7.287.347.118</td></tr><tr><td><code>R4</code></td><td>Tổng chênh lệch 4 chiều phân rã khớp chênh lệch tổng</td><td><span class="badge badge-ok">Đạt</span></td><td>Cả 4 chiều đều khớp tổng chênh lệch -1.202.124.009 VNĐ</td></tr><tr><td><code>R5</code></td><td>Tổng mẫu số trả lại theo ngành hàng khớp Q3 và Q4 KPI</td><td><span class="badge badge-ok">Đạt</span></td><td>Q3=10.796/10.796; Q4=10.200/10.200</td></tr><tr><td><code>R6</code></td><td>Đủ số insight/hành động và sạch cụm nhân quả / chuỗi cấm</td><td><span class="badge badge-ok">Đạt</span></td><td>3 insight, 2 hành động, không có chuỗi vi phạm</td></tr><tr><td><code>R7</code></td><td>HTML độc lập, không script/liên kết ngoài/chữ kỹ thuật cấm</td><td><span class="badge badge-ok">Đạt</span></td><td>Xác nhận sau khi kết xuất: không script, không liên kết ngoài, không chữ kỹ thuật cấm</td></tr><tr><td><code>R8</code></td><td>Số liệu tiền và tỷ lệ trên HTML khớp 100% kết quả KPI Agent</td><td><span class="badge badge-ok">Đạt</span></td><td>Xác nhận sau khi kết xuất: khớp đủ số tiền và tỷ lệ KPI của Agent</td></tr></tbody></table></div>
+  </div>
+</section>
+<section id="phuong-phap">
+<h2>8. Phương pháp tính toán, Quy ước &amp; Giới hạn</h2>
+<div class="card">
+    <h3>Từ điển 6 định nghĩa KPI chuẩn</h3>
+    <div class="table-wrap"><table><thead><tr><th>Mã</th><th>Tên KPI</th><th>Công thức</th><th>Đơn vị</th><th>Mức dữ liệu</th><th>Tử số</th><th>Mẫu số</th><th>Khi mẫu số bằng 0</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td><code>revenue</code></td><td>Tổng doanh thu ghi nhận</td><td>SUM(r), với r = ROUND_HALF_UP(quantity × unit_price × (1 − discount_rate)) trên giao dịch COMPLETED, ngược lại r = 0</td><td>VNĐ</td><td>giao dịch, tổng hợp theo kỳ</td><td>không áp dụng (tổng)</td><td>không áp dụng</td><td>không có mẫu số</td><td>Quy mô bán hàng được ghi nhận trong kỳ; giao dịch CANCELLED và RETURNED có doanh thu ghi nhận bằng 0 theo quy ước bài thi.</td></tr><tr><td><code>grossProfit</code></td><td>Tổng lợi nhuận gộp</td><td>SUM(g), g = r − c, c = quantity × unit_cost trên giao dịch COMPLETED, ngược lại c = 0</td><td>VNĐ</td><td>giao dịch, tổng hợp theo kỳ</td><td>không áp dụng (tổng)</td><td>không áp dụng (tổng)</td><td>không có mẫu số</td><td>Phần doanh thu còn lại sau giá vốn trực tiếp, chưa trừ chi phí cố định.</td></tr><tr><td><code>grossMargin</code></td><td>Biên lợi nhuận gộp</td><td>SUM(g) / SUM(r)</td><td>tỷ lệ (hiển thị %)</td><td>tổng hợp theo kỳ</td><td>tổng lợi nhuận gộp</td><td>tổng doanh thu</td><td>tổng doanh thu bằng 0 thì trả NA (không có giá trị) (NA) kèm lý do; không lấy trung bình các biên</td><td>Mỗi đồng doanh thu giữ lại bao nhiêu lợi nhuận gộp.</td></tr><tr><td><code>aov</code></td><td>Giá trị giao dịch hoàn tất bình quân</td><td>SUM(r) / COUNT(COMPLETED)</td><td>VNĐ mỗi giao dịch</td><td>tổng hợp theo kỳ</td><td>tổng doanh thu</td><td>số giao dịch COMPLETED</td><td>không có giao dịch COMPLETED thì trả NA (không có giá trị) (NA) kèm lý do</td><td>Quy mô trung bình của một giao dịch hoàn tất.</td></tr><tr><td><code>targetAttainment</code></td><td>Tỷ lệ hoàn thành chỉ tiêu</td><td>SUM(r) / SUM(revenue_target) tại cấp (tháng, chi nhánh)</td><td>tỷ lệ (hiển thị %)</td><td>gom doanh thu theo (tháng, chi nhánh) trước khi nối chỉ tiêu</td><td>doanh thu của các khóa (tháng, chi nhánh) có chỉ tiêu</td><td>tổng chỉ tiêu của các khóa đó</td><td>tổng chỉ tiêu bằng 0 thì trả NA (không có giá trị) (NA); khóa không có chỉ tiêu không bị tự điền 0, doanh thu của khóa đó báo riêng ở unmatchedRevenue</td><td>Mức đạt so với chỉ tiêu doanh thu; trên 100% là vượt chỉ tiêu.</td></tr><tr><td><code>returnRate</code></td><td>Tỷ lệ trả lại</td><td>RETURNED / (COMPLETED + RETURNED)</td><td>tỷ lệ theo SỐ giao dịch (không phải giá trị)</td><td>tổng hợp theo kỳ hoặc theo nhóm</td><td>số giao dịch RETURNED</td><td>số giao dịch COMPLETED cộng RETURNED (CANCELLED không tính)</td><td>mẫu số bằng 0 thì trả NA (không có giá trị) (NA) kèm lý do</td><td>Tỷ trọng giao dịch bị trả lại trong số giao dịch đã giao; so sánh mô tả, không suy ra nguyên nhân.</td></tr></tbody></table></div>
+  </div>
+<div class="card">
+    <h3>Quy ước tính toán, giới hạn và nguồn diễn đạt AI</h3>
+    <ul>
+      <li><strong>Độ lệch chuẩn:</strong> độ lệch chuẩn mẫu (ddof=1, chia n−1) là giá trị chính; kèm ddof=0 để đối chiếu.</li>
+      <li><strong>Phương pháp phân vị:</strong> nội suy tuyến tính vị trí (n−1)×p.</li>
+      <li><strong>Chính sách ngoại lai:</strong> Ngoại lai hợp lệ về mặt nghiệp vụ (đủ khóa, số lượng và giá hợp lệ) được giữ nguyên, không xóa, không thay thế.</li>
+      <li><strong>Phân kỳ Q3 và Q4:</strong> Q3 là tháng 07 đến 09 (2025-07..2025-09) và Q4 là tháng 10 đến 12 (2025-10..2025-12) lọc theo chuỗi tháng row.month, không dùng trường quarter.</li>
+      <li><strong>Tỷ lệ trả lại:</strong> tính theo số giao dịch RETURNED chia tổng COMPLETED và RETURNED; CANCELLED không tính vào mẫu số.</li>
+      <li><strong>Giới hạn phạm vi:</strong> Ở chế độ tải lên, bảng danh mục (units, items, parties), chỉ tiêu (targets.csv) và sự kiện (events.csv) vẫn lấy từ data_de03; kết quả chỉ mô tả thống kê, không suy ra quan hệ nhân quả; dữ liệu giả lập phục vụ thi, không dùng làm thông tin thực tế về doanh nghiệp.</li>
+      <li><strong>Trạng thái AI:</strong> AI: không dùng (lý do: bị bỏ qua).</li>
+    </ul>
+  </div>
+</section>
+</main>
+<footer class="report-footer">Dùng Ctrl+P để in hoặc lưu thành PDF.</footer>
+</div>
+</body>
+</html>
