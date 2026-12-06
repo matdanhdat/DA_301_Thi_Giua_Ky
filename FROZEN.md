@@ -41,3 +41,5 @@ Module 14c: lib/ui/fetch_text.ts, lib/ui/format.ts, lib/ui/csv_export.ts, compon
 Module 14d: components/StopNoticeBanner.tsx, docs/HUONG_DAN_SU_DUNG.md (và cập nhật components/DataTab.tsx, components/QualityTab.tsx, components/EdaTab.tsx, components/KpiDiagnosisTab.tsx, components/AgentReportTab.tsx, components/PlaceholderTab.tsx, scripts/e2e_ui.ts). Module sau KHÔNG được sửa trừ khi được yêu cầu rõ.
 
 Module 15: làm đẹp giao diện (cập nhật app/globals.css, app/layout.tsx, app/page.tsx, components/TabNav.tsx, components/OverviewTab.tsx, components/DataTab.tsx, components/StopNoticeBanner.tsx, components/KpiDiagnosisTab.tsx, components/QualityTab.tsx, components/EdaTab.tsx, components/AgentReportTab.tsx). Module sau KHÔNG được sửa trừ khi được yêu cầu rõ.
+
+Module 16: thêm biểu đồ SVG vào giao diện và sửa bố cục (thêm components/ChartCard.tsx, components/chartBuilders.ts, tests/ui_charts.test.ts, scripts/e2e_charts.ts; cập nhật components/KpiDiagnosisTab.tsx, components/EdaTab.tsx, components/DataTab.tsx, app/globals.css, package.json, FROZEN.md). Module sau KHÔNG được sửa trừ khi được yêu cầu rõ.

@@ -35,7 +35,9 @@
     "test:ui_logic": "tsx tests/ui_logic.test.ts",
     "test:ui_flow": "tsx tests/ui_flow.test.ts",
     "test:ui_downloads": "tsx tests/ui_downloads.test.ts",
-    "e2e:ui": "tsx scripts/e2e_ui.ts"
+    "test:ui_charts": "tsx tests/ui_charts.test.ts",
+    "e2e:ui": "tsx scripts/e2e_ui.ts",
+    "e2e:charts": "tsx scripts/e2e_charts.ts"
   },
   "dependencies": {
     "next": "^16.5.0",

@@ -1,5 +1,6 @@
 "use client";
 
+import { Fragment } from "react";
 import {
   fmtInt,
   fmtNum,
@@ -18,6 +19,13 @@ import type {
   SkillDiagnosisOutput,
   SkillKpiOutput,
 } from "../lib/ui/types";
+import {
+  buildCategoryReturnRateChart,
+  buildChannelShareStackedChart,
+  buildKpiRevenueQ3Q4Chart,
+  buildWaterfallDecomposeChart,
+} from "./chartBuilders";
+import { ChartCard } from "./ChartCard";
 import { StopNoticeBanner } from "./StopNoticeBanner";
 
 export interface AiRewriteUiState {
@@ -347,6 +355,25 @@ export function KpiDiagnosisTab({
 
   const { q3, q4, year2025 } = kpiOutput.kpis;
   const baseAttr = diagOutput.attribution.category;
+  const isComparable = diagOutput.headlineFacts.comparable;
+  const c1Svg = isComparable
+    ? buildKpiRevenueQ3Q4Chart(q3.revenue, q4.revenue)
+    : null;
+  const c5Svg = isComparable
+    ? buildWaterfallDecomposeChart(
+        diagOutput.decomposition.category,
+        "Ngành hàng"
+      )
+    : null;
+  const c4Svg = isComparable
+    ? buildChannelShareStackedChart(diagOutput.decomposition.channel)
+    : null;
+  const c6Svg = isComparable
+    ? buildWaterfallDecomposeChart(diagOutput.decomposition.channel, "Kênh")
+    : null;
+  const c10Svg = isComparable
+    ? buildCategoryReturnRateChart(diagOutput.attribution.category)
+    : null;
 
   const activeAi =
     aiState.enabled && aiState.response ? aiState.response : null;
@@ -441,6 +468,16 @@ export function KpiDiagnosisTab({
             );
           })}
         </div>
+
+        {isComparable && (
+          <ChartCard
+            code="C1"
+            title="Tổng doanh thu ghi nhận Q3 so với Q4 năm 2025"
+            question="Tổng quy mô doanh thu ghi nhận thay đổi bao nhiêu giữa Q3 và Q4?"
+            svgHtml={c1Svg}
+            className="chart-subcard"
+          />
+        )}
 
         <div className="table-wrap">
           <table>
@@ -542,19 +579,59 @@ export function KpiDiagnosisTab({
       </div>
 
       {DECOMP_ORDER.map(({ key, label }) => (
-        <DecomposeCard
-          key={key}
-          label={label}
-          decomp={diagOutput.decomposition[key]}
-        />
+        <Fragment key={key}>
+          {isComparable &&
+            key === "category" &&
+            diagOutput.decomposition.category.comparable && (
+              <ChartCard
+                code="C5"
+                title="Phân rã thác nước chênh lệch Q3 → Q4 theo ngành hàng"
+                question="Mỗi ngành hàng đóng góp bao nhiêu vào chênh lệch doanh thu Q3 → Q4?"
+                svgHtml={c5Svg}
+              />
+            )}
+          {isComparable &&
+            key === "channel" &&
+            diagOutput.decomposition.channel.comparable && (
+              <>
+                <ChartCard
+                  code="C4"
+                  title="Cơ cấu doanh thu theo kênh Q3 và Q4"
+                  question="Cơ cấu đóng góp doanh thu của các kênh bán hàng thay đổi ra sao giữa Q3 và Q4?"
+                  svgHtml={c4Svg}
+                />
+                <ChartCard
+                  code="C6"
+                  title="Phân rã thác nước chênh lệch Q3 → Q4 theo kênh"
+                  question="Mỗi kênh bán hàng đóng góp bao nhiêu vào chênh lệch doanh thu Q3 → Q4?"
+                  svgHtml={c6Svg}
+                />
+              </>
+            )}
+          <DecomposeCard
+            label={label}
+            decomp={diagOutput.decomposition[key]}
+          />
+        </Fragment>
       ))}
 
       {RETURN_ORDER.map(({ key, label }) => (
-        <AttributionCard
-          key={key}
-          label={label}
-          attr={diagOutput.attribution[key]}
-        />
+        <Fragment key={key}>
+          {isComparable &&
+            key === "category" &&
+            diagOutput.attribution.category.comparable && (
+              <ChartCard
+                code="C10"
+                title="Tỷ lệ trả lại theo ngành hàng Q3 và Q4"
+                question="Tỷ lệ đơn RETURNED trên tổng COMPLETED + RETURNED của từng ngành hàng đổi ra sao?"
+                svgHtml={c10Svg}
+              />
+            )}
+          <AttributionCard
+            label={label}
+            attr={diagOutput.attribution[key]}
+          />
+        </Fragment>
       ))}
 
       <div className="card">

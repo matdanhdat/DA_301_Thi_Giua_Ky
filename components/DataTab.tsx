@@ -489,6 +489,41 @@ export function DataTab({
         </div>
       </div>
 
+      {runState.status === "idle" && (
+        <div className="card idle-guide-card" aria-label="Hướng dẫn nhanh 3 bước">
+          <h3>Hướng dẫn nhanh (3 bước)</h3>
+          <ol className="idle-guide-steps">
+            <li className="idle-guide-step">
+              <span className="idle-guide-num" aria-hidden="true">1</span>
+              <div className="idle-guide-body">
+                <strong>Chọn nguồn</strong>
+                <p className="muted">
+                  Dùng dữ liệu có sẵn De_03 hoặc tải lên 1–3 tệp CSV từ máy bạn.
+                </p>
+              </div>
+            </li>
+            <li className="idle-guide-step">
+              <span className="idle-guide-num" aria-hidden="true">2</span>
+              <div className="idle-guide-body">
+                <strong>Chạy Agent</strong>
+                <p className="muted">
+                  Nhấn nút ở trên để kiểm toán dữ liệu, tính KPI và phân rã Q3 → Q4.
+                </p>
+              </div>
+            </li>
+            <li className="idle-guide-step">
+              <span className="idle-guide-num" aria-hidden="true">3</span>
+              <div className="idle-guide-body">
+                <strong>Xem kết quả ở các tab</strong>
+                <p className="muted">
+                  Theo dõi biểu đồ và bảng chi tiết ở Chất lượng, EDA, KPI &amp; Chẩn đoán, Agent &amp; Báo cáo.
+                </p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      )}
+
       {runState.status !== "idle" && (
         <div className="card" aria-live="polite">
           <h3>Tiến độ và trạng thái chạy</h3>

@@ -2,6 +2,11 @@
 
 import { fmtAuto, fmtInt, fmtNum, fmtPct } from "../lib/ui/format";
 import type { EdaResult, HistogramBin, RunState } from "../lib/ui/types";
+import {
+  buildMonthlyRevenueLineChart,
+  CHART_SOURCE_NOTE,
+} from "./chartBuilders";
+import { ChartCard } from "./ChartCard";
 import { StopNoticeBanner } from "./StopNoticeBanner";
 
 interface EdaTabProps {
@@ -18,11 +23,11 @@ function HistogramSvg({ bins }: { bins: readonly HistogramBin[] }) {
 
   const maxCount = Math.max(...bins.map((b) => b.count), 1);
   const width = 760;
-  const height = 280;
+  const height = 304;
   const padLeft = 56;
   const padRight = 18;
-  const padTop = 28;
-  const padBottom = 56;
+  const padTop = 34;
+  const padBottom = 72;
   const plotW = width - padLeft - padRight;
   const plotH = height - padTop - padBottom;
   const slotW = plotW / bins.length;
@@ -36,6 +41,19 @@ function HistogramSvg({ bins }: { bins: readonly HistogramBin[] }) {
       aria-label="Biểu đồ histogram phân bố doanh thu giao dịch COMPLETED"
     >
       <title>Phân bố doanh thu mỗi giao dịch COMPLETED</title>
+      <desc>Biểu đồ histogram 9 khoảng giá trị doanh thu mỗi giao dịch COMPLETED</desc>
+      <text x={padLeft} y={18} fontSize="11" fill="#4B5563">
+        Số giao dịch COMPLETED
+      </text>
+      <text
+        x={padLeft + plotW / 2}
+        y={height - 10}
+        textAnchor="middle"
+        fontSize="11"
+        fill="#4B5563"
+      >
+        Khoảng giá trị doanh thu mỗi giao dịch (VNĐ)
+      </text>
       {[0, 0.25, 0.5, 0.75, 1].map((frac) => {
         const y = padTop + plotH * (1 - frac);
         const tickVal = Math.round(maxCount * frac);
@@ -274,7 +292,15 @@ export function EdaTab({ runState, onGoToData }: EdaTabProps) {
 
       <div className="card">
         <h3>Histogram phân bố doanh thu theo khoảng</h3>
-        <HistogramSvg bins={eda.histogram} />
+        <p className="chart-card-question">
+          <strong>Câu hỏi phân tích:</strong> Giao dịch tập trung ở các mức giá trị nào trên toàn năm?
+        </p>
+        <div className="chart-wrap">
+          <HistogramSvg bins={eda.histogram} />
+        </div>
+        <p className="chart-source-note" style={{ marginBottom: 12 }}>
+          {CHART_SOURCE_NOTE}
+        </p>
         <div className="table-wrap">
           <table>
             <thead>
@@ -323,6 +349,13 @@ export function EdaTab({ runState, onGoToData }: EdaTabProps) {
           <p style={{ margin: 0, fontSize: "13.5px" }}>{corr.justification}</p>
         </div>
       </div>
+
+      <ChartCard
+        code="C2"
+        title="Doanh thu theo 12 tháng năm 2025"
+        question="Xu hướng doanh thu qua 12 tháng năm 2025 biến động vào giai đoạn nào?"
+        svgHtml={buildMonthlyRevenueLineChart(eda.monthlyRevenue)}
+      />
 
       <div className="card">
         <h3>Doanh thu theo tháng năm 2025</h3>

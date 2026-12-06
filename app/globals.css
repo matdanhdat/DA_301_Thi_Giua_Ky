@@ -58,7 +58,19 @@ select:focus-visible,
   display: flex;
   flex-direction: row;
   background-color: var(--bg);
-  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+@media (min-width: 769px) {
+  .app-shell {
+    background: linear-gradient(
+      90deg,
+      var(--navy-deep) 0,
+      var(--navy-deep) 240px,
+      var(--bg) 240px,
+      var(--bg) 100%
+    );
+  }
 }
 
 /* ==================== LEFT SIDEBAR ==================== */
@@ -73,6 +85,8 @@ select:focus-visible,
   position: sticky;
   top: 0;
   height: 100vh;
+  overflow-y: auto;
+  align-self: flex-start;
   z-index: 30;
 }
 
@@ -236,14 +250,16 @@ select:focus-visible,
 .app-header {
   background: var(--white);
   color: var(--navy);
-  padding: 14px 24px;
+  padding: 14px 0;
   border-bottom: 1px solid var(--border);
   box-shadow: 0 1px 2px rgba(15, 41, 74, 0.03);
 }
 
 .header-inner {
-  max-width: 1120px;
+  width: 100%;
+  max-width: 1168px;
   margin: 0 auto;
+  padding: 0 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -327,9 +343,9 @@ select:focus-visible,
 .main-container {
   flex: 1;
   width: 100%;
-  max-width: 1120px;
+  max-width: 1168px;
   margin: 0 auto;
-  padding: 22px 24px 40px;
+  padding: 22px 24px 36px;
 }
 
 .panel-transition,
@@ -1251,11 +1267,147 @@ tfoot td {
   display: block;
 }
 
+/* ==================== CHARTS & IDLE GUIDE ==================== */
+.chart-card-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.chart-code-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--blue-soft);
+  color: var(--navy);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.chart-card-title {
+  margin: 0 !important;
+}
+
+.chart-card-question {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.chart-wrap {
+  margin-top: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.chart-wrap--plain {
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.chart-subcard {
+  box-shadow: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin: 16px 0;
+  padding: 16px 18px;
+}
+
+.chart-subcard .chart-wrap {
+  background: var(--white);
+}
+
+.chart-details {
+  margin-top: 10px;
+}
+
+.chart-details summary {
+  cursor: pointer;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--blue);
+}
+
+.chart-details-body {
+  margin-top: 8px;
+}
+
+.chart-source-note {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  color: var(--gray);
+}
+
+.idle-guide-card {
+  border-style: dashed;
+  background: #fbfdff;
+}
+
+.idle-guide-steps {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.idle-guide-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--white);
+}
+
+.idle-guide-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--blue-soft);
+  color: var(--navy);
+  font-weight: 700;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.idle-guide-body strong {
+  display: block;
+  color: var(--navy);
+  font-size: 14px;
+  margin-bottom: 3px;
+}
+
+.idle-guide-body p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+/* ==================== FOOTER ==================== */
 .app-footer {
-  max-width: 1120px;
   width: 100%;
-  margin: 0 auto;
-  padding: 0 24px 24px;
+  max-width: 1168px;
+  margin: auto auto 0;
+  padding: 12px 24px 24px;
+  border-top: none;
   font-size: 13px;
   color: var(--gray);
 }
@@ -1275,6 +1427,7 @@ tfoot td {
   .app-sidebar {
     width: 100%;
     height: auto;
+    overflow-y: visible;
     position: sticky;
     top: 0;
     border-right: none;
@@ -1331,15 +1484,23 @@ tfoot td {
   }
 
   .app-header {
-    padding: 12px 14px;
+    padding: 12px 0;
+  }
+
+  .header-inner {
+    padding: 0 14px;
   }
 
   .main-container {
-    padding: 16px 14px 32px;
+    padding: 16px 14px 28px;
   }
 
   .app-footer {
-    padding: 0 14px 22px;
+    padding: 10px 14px 22px;
+  }
+
+  .idle-guide-steps {
+    grid-template-columns: 1fr;
   }
 
   .pipeline-steps {
