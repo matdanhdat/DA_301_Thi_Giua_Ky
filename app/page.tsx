@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AgentReportTab } from "../components/AgentReportTab";
 import { DataTab } from "../components/DataTab";
 import { EdaTab } from "../components/EdaTab";
@@ -24,6 +24,48 @@ import type {
   RunState,
   TabId,
 } from "../lib/ui/types";
+
+const TAB_HEADER_META: Record<
+  TabId,
+  { crumb: string; title: string; subtitle: string }
+> = {
+  overview: {
+    crumb: "Tổng quan",
+    title: "Tổng quan hệ thống",
+    subtitle:
+      "Khám phá quy trình 4 Skill Agent, chỉ số mục tiêu và câu hỏi chẩn đoán Q3 → Q4.",
+  },
+  data: {
+    crumb: "Dữ liệu",
+    title: "Nguồn dữ liệu & Điều phối Agent",
+    subtitle:
+      "Chọn bộ dữ liệu mẫu De_03 hoặc tải lên CSV để kiểm toán và tổng hợp insight.",
+  },
+  quality: {
+    crumb: "Chất lượng",
+    title: "Chất lượng dữ liệu",
+    subtitle:
+      "Chất lượng dữ liệu: đối soát từ dữ liệu thô tới dữ liệu sạch, cách ly và trùng lặp.",
+  },
+  eda: {
+    crumb: "EDA",
+    title: "Khám phá dữ liệu (EDA)",
+    subtitle:
+      "Phân phối doanh thu COMPLETED, tương quan, chuỗi 12 tháng và kiểm tra 3 giả thuyết.",
+  },
+  kpi: {
+    crumb: "KPI & Chẩn đoán",
+    title: "KPI & Chẩn đoán biến động",
+    subtitle:
+      "Theo dõi 6 chỉ số KPI, phân rã Q3 → Q4 theo 4 chiều, tỷ lệ trả lại và đề xuất.",
+  },
+  agent: {
+    crumb: "Agent & Báo cáo",
+    title: "Agent & Xuất báo cáo",
+    subtitle:
+      "Giám sát chuỗi 4 Skill, quy tắc dừng, tải CSV sạch và xuất báo cáo HTML độc lập.",
+  },
+};
 
 function getHeaderStatusText(status: RunState["status"]): {
   label: string;
@@ -65,6 +107,27 @@ export default function HomePage() {
   // Synchronous lock to guarantee a double-click never triggers two concurrent runs.
   const runningRef = useRef<boolean>(false);
   const runGenerationRef = useRef<number>(0);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
+  function showToast(message: string) {
+    setToastMessage(message);
+    if (toastTimerRef.current !== null) {
+      clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = setTimeout(() => {
+      setToastMessage(null);
+      toastTimerRef.current = null;
+    }, 3500);
+  }
 
   function resetRunResults(nextSource: DataSourceMode) {
     runGenerationRef.current += 1;
@@ -236,6 +299,7 @@ export default function HomePage() {
   }
 
   const headerStatus = getHeaderStatusText(runState.status);
+  const headerMeta = TAB_HEADER_META[activeTab];
 
   return (
     <div className="app-shell">
@@ -249,10 +313,13 @@ export default function HomePage() {
         <header className="app-header">
           <div className="header-inner">
             <div className="brand-block">
-              <h1 className="brand-title">Đồng Xanh Analytics</h1>
-              <p className="brand-subtitle">
-                Data Analytics Agent cho Công ty Thực phẩm Sữa Đồng Xanh
-              </p>
+              <nav className="header-breadcrumb" aria-label="Đường dẫn">
+                <span>Đồng Xanh Analytics</span>
+                <span className="breadcrumb-sep" aria-hidden="true">/</span>
+                <span className="breadcrumb-current">{headerMeta.crumb}</span>
+              </nav>
+              <h1 className="brand-title">{headerMeta.title}</h1>
+              <p className="brand-subtitle">{headerMeta.subtitle}</p>
             </div>
             <div className={headerStatus.chipClass} aria-live="polite">
               {runState.status === "running" ? (
@@ -319,6 +386,7 @@ export default function HomePage() {
               files={files}
               runState={runState}
               onGoToData={() => setActiveTab("data")}
+              onToast={showToast}
             />
           )}
         </main>
@@ -327,6 +395,35 @@ export default function HomePage() {
           Đồng Xanh Analytics — Dữ liệu giả lập phục vụ thi.
         </footer>
       </div>
+
+      {toastMessage && (
+        <div className="toast-banner" role="status" aria-live="polite">
+          <svg
+            className="toast-icon"
+            viewBox="0 0 20 20"
+            fill="none"
+            aria-hidden="true"
+          >
+            <circle cx="10" cy="10" r="8" fill="#1E7E48" />
+            <path
+              d="M6.8 10.2L9 12.4L13.4 7.8"
+              stroke="#FFFFFF"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <span className="toast-text">{toastMessage}</span>
+          <button
+            type="button"
+            className="toast-close-btn"
+            aria-label="Đóng thông báo"
+            onClick={() => setToastMessage(null)}
+          >
+            ×
+          </button>
+        </div>
+      )}
     </div>
   );
 }

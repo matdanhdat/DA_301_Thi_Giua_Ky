@@ -1,6 +1,7 @@
 import {
   BLUE,
   columnChart,
+  escapeHtml,
   LIGHT,
   lineChart,
   NAVY,
@@ -216,4 +217,115 @@ export function buildMonthlyRevenueLineChart(
       axisLabel: "Doanh thu (tỷ VNĐ)",
     })
   );
+}
+
+/**
+ * Custom self-drawn SVG Donut chart: Q4 revenue composition by channel with center total and exact table percentages.
+ */
+export function buildChannelQ4DonutChart(
+  chDecomp: DecomposeResult | null | undefined
+): string | null {
+  if (
+    !chDecomp ||
+    !chDecomp.comparable ||
+    chDecomp.groups.length === 0 ||
+    !Number.isFinite(chDecomp.totalQ4) ||
+    chDecomp.totalQ4 <= 0
+  ) {
+    return null;
+  }
+
+  const chSorted = [...chDecomp.groups].sort((a, b) =>
+    a.group.localeCompare(b.group)
+  );
+  if (
+    chSorted.some(
+      (g) => !Number.isFinite(g.q4Revenue) || g.q4Revenue < 0
+    )
+  ) {
+    return null;
+  }
+
+  const totalQ4 = chDecomp.totalQ4;
+  const colors = [NAVY, BLUE, LIGHT, "#2563EB"];
+  const cx = 148;
+  const cy = 130;
+  const outerR = 88;
+  const innerR = 52;
+
+  const slices = chSorted.map((g, idx) => ({
+    name: g.group,
+    value: g.q4Revenue,
+    share: g.q4Revenue / totalQ4,
+    color: colors[idx % colors.length],
+  }));
+
+  const parts: string[] = [];
+  let angle = -Math.PI / 2;
+
+  for (const sl of slices) {
+    if (sl.share <= 0) continue;
+    const sweep = sl.share * Math.PI * 2;
+    if (sweep >= Math.PI * 2 - 1e-5) {
+      parts.push(
+        `<circle cx="${cx}" cy="${cy}" r="${((outerR + innerR) / 2).toFixed(1)}" fill="none" stroke="${escapeHtml(sl.color)}" stroke-width="${outerR - innerR}"/>`
+      );
+    } else {
+      const endAngle = angle + sweep;
+      const largeArc = sweep > Math.PI ? 1 : 0;
+      const x1Out = cx + outerR * Math.cos(angle);
+      const y1Out = cy + outerR * Math.sin(angle);
+      const x2Out = cx + outerR * Math.cos(endAngle);
+      const y2Out = cy + outerR * Math.sin(endAngle);
+      const x2In = cx + innerR * Math.cos(endAngle);
+      const y2In = cy + innerR * Math.sin(endAngle);
+      const x1In = cx + innerR * Math.cos(angle);
+      const y1In = cy + innerR * Math.sin(angle);
+      const d = [
+        `M ${x1Out.toFixed(2)} ${y1Out.toFixed(2)}`,
+        `A ${outerR} ${outerR} 0 ${largeArc} 1 ${x2Out.toFixed(2)} ${y2Out.toFixed(2)}`,
+        `L ${x2In.toFixed(2)} ${y2In.toFixed(2)}`,
+        `A ${innerR} ${innerR} 0 ${largeArc} 0 ${x1In.toFixed(2)} ${y1In.toFixed(2)}`,
+        "Z",
+      ].join(" ");
+      parts.push(
+        `<path d="${d}" fill="${escapeHtml(sl.color)}" stroke="#FFFFFF" stroke-width="2"/>`
+      );
+      angle = endAngle;
+    }
+  }
+
+  parts.push(
+    `<text x="${cx}" y="${cy - 8}" text-anchor="middle" font-size="12" font-weight="600" fill="#475569" font-family="inherit">Tổng Q4 2025</text>`
+  );
+  parts.push(
+    `<text x="${cx}" y="${cy + 16}" text-anchor="middle" font-size="19" font-weight="800" fill="${NAVY}" font-family="inherit">${escapeHtml(fmtBillions(totalQ4))} tỷ</text>`
+  );
+
+  const legendStartX = 276;
+  const rowStep = 48;
+  const legendStartY = Math.max(44, cy - ((slices.length - 1) * rowStep) / 2 - 4);
+  for (let i = 0; i < slices.length; i++) {
+    const sl = slices[i];
+    const ry = legendStartY + i * rowStep;
+    parts.push(
+      `<rect x="${legendStartX}" y="${ry - 10}" width="14" height="14" rx="3" fill="${escapeHtml(sl.color)}"/>`
+    );
+    parts.push(
+      `<text x="${legendStartX + 24}" y="${ry + 2}" font-size="14" font-weight="700" fill="${NAVY}" font-family="inherit">${escapeHtml(sl.name)}</text>`
+    );
+    parts.push(
+      `<text x="${legendStartX + 24}" y="${ry + 21}" font-size="13" font-weight="600" fill="#475569" font-family="inherit">${escapeHtml(fmtPct(sl.share))} · ${escapeHtml(fmtBillions(sl.value))} tỷ VNĐ</text>`
+    );
+  }
+
+  const titleId = "svg-donut-q4-channel-t";
+  const descId = "svg-donut-q4-channel-d";
+  return [
+    `<svg viewBox="0 0 580 260" role="img" aria-labelledby="${titleId} ${descId}" font-family="inherit" style="width:100%;height:auto;display:block;font-family:inherit">`,
+    `<title id="${titleId}">Cơ cấu doanh thu Q4 theo kênh</title>`,
+    `<desc id="${descId}">Biểu đồ vành khuyên tỷ trọng doanh thu Q4 năm 2025 theo từng kênh bán hàng</desc>`,
+    parts.join(""),
+    "</svg>",
+  ].join("");
 }

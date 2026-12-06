@@ -159,9 +159,23 @@ export function EdaTab({ runState, onGoToData }: EdaTabProps) {
       <section id="panel-eda" role="tabpanel" aria-labelledby="tab-eda">
         <div className="card">
           <h2>Khám phá dữ liệu (EDA)</h2>
-          <div className="notice-banner notice-banner--info">
-            Chạy Agent ở tab Dữ liệu để xem kết quả.
-          </div>
+          {runState.status === "running" ? (
+            <div className="skeleton-running-panel" aria-live="polite">
+              <div className="notice-banner notice-banner--info" style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <span className="spinner" aria-hidden="true" />
+                <span>Đang tính thống kê EDA và phân bố doanh thu...</span>
+              </div>
+              <div className="skeleton-grid" aria-hidden="true">
+                <div className="skeleton-box" />
+                <div className="skeleton-box" />
+                <div className="skeleton-box" />
+              </div>
+            </div>
+          ) : (
+            <div className="notice-banner notice-banner--info">
+              Chạy Agent ở tab Dữ liệu để xem kết quả.
+            </div>
+          )}
           <div className="btn-row">
             <button
               type="button"

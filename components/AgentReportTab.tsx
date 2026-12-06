@@ -26,6 +26,47 @@ interface AgentReportTabProps {
   files: UploadFileInput[];
   runState: RunState;
   onGoToData: () => void;
+  onToast?: (message: string) => void;
+}
+
+function DownloadBtnIcon() {
+  return (
+    <svg
+      width="17"
+      height="17"
+      viewBox="0 0 20 20"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M10 3.5V12.5M6.5 9.5L10 13L13.5 9.5M4 15.5H16"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function PreviewBtnIcon() {
+  return (
+    <svg
+      width="17"
+      height="17"
+      viewBox="0 0 20 20"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M2.5 10C4.2 6.8 6.9 5.2 10 5.2C13.1 5.2 15.8 6.8 17.5 10C15.8 13.2 13.1 14.8 10 14.8C6.9 14.8 4.2 13.2 2.5 10Z"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+      <circle cx="10" cy="10" r="2.3" stroke="currentColor" strokeWidth="1.7" />
+    </svg>
+  );
 }
 
 const EXPORT_BUTTONS: readonly {
@@ -93,6 +134,7 @@ export function AgentReportTab({
   files,
   runState,
   onGoToData,
+  onToast,
 }: AgentReportTabProps) {
   const [stopRules, setStopRules] = useState<readonly StopRule[] | null>(null);
   const [skillsError, setSkillsError] = useState<string | null>(null);
@@ -181,9 +223,23 @@ export function AgentReportTab({
       <section id="panel-agent" role="tabpanel" aria-labelledby="tab-agent">
         <div className="card">
           <h2>Agent &amp; Báo cáo</h2>
-          <div className="notice-banner notice-banner--info">
-            Chạy Agent ở tab Dữ liệu để xem kết quả.
-          </div>
+          {runState.status === "running" ? (
+            <div className="skeleton-running-panel" aria-live="polite">
+              <div className="notice-banner notice-banner--info" style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <span className="spinner" aria-hidden="true" />
+                <span>Đang chạy Agent và chuẩn bị xuất báo cáo...</span>
+              </div>
+              <div className="skeleton-grid" aria-hidden="true">
+                <div className="skeleton-box" />
+                <div className="skeleton-box" />
+                <div className="skeleton-box" />
+              </div>
+            </div>
+          ) : (
+            <div className="notice-banner notice-banner--info">
+              Chạy Agent ở tab Dữ liệu để xem kết quả.
+            </div>
+          )}
           <div className="btn-row">
             <button
               type="button"
@@ -228,6 +284,7 @@ export function AgentReportTab({
         filename,
         "text/html;charset=utf-8"
       );
+      onToast?.("Đã tải báo cáo HTML");
       return;
     }
 
@@ -260,6 +317,7 @@ export function AgentReportTab({
           filename,
           "text/html;charset=utf-8"
         );
+        onToast?.("Đã tải báo cáo HTML");
       }
     } finally {
       setReportLoading(false);
@@ -297,6 +355,7 @@ export function AgentReportTab({
         outcome.filename,
         "text/csv;charset=utf-8"
       );
+      onToast?.("Đã tải CSV xong");
       setExportNotice({
         type: "ok",
         message: `Đã ghép và tải xuống ${outcome.filename}: ${fmtInt(outcome.dataRows)} dòng dữ liệu (khớp ${fmtInt(outcome.expectedRows)} dòng từ ${fmtInt(outcome.partsFetched)} phần).`,
@@ -462,8 +521,10 @@ export function AgentReportTab({
                 title={btn.description}
                 onClick={() => void handleExportCsv(btn.file)}
               >
-                {exportingFile === btn.file && (
+                {exportingFile === btn.file ? (
                   <span className="spinner" aria-hidden="true" />
+                ) : (
+                  <DownloadBtnIcon />
                 )}
                 <span>{btn.buttonLabel}</span>
               </button>
@@ -541,8 +602,10 @@ export function AgentReportTab({
             disabled={reportLoading}
             onClick={() => void handleGenerateReport(false)}
           >
-            {reportLoading && (
+            {reportLoading ? (
               <span className="spinner spinner--light" aria-hidden="true" />
+            ) : (
+              <PreviewBtnIcon />
             )}
             <span>
               {reportLoading ? "Đang tạo báo cáo..." : "Xem báo cáo HTML"}
@@ -555,7 +618,8 @@ export function AgentReportTab({
             disabled={reportLoading}
             onClick={() => void handleGenerateReport(true)}
           >
-            Tải báo cáo HTML
+            <DownloadBtnIcon />
+            <span>Tải báo cáo HTML</span>
           </button>
         </div>
 

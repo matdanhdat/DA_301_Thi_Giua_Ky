@@ -21,6 +21,7 @@ import type {
 } from "../lib/ui/types";
 import {
   buildCategoryReturnRateChart,
+  buildChannelQ4DonutChart,
   buildChannelShareStackedChart,
   buildKpiRevenueQ3Q4Chart,
   buildWaterfallDecomposeChart,
@@ -57,6 +58,71 @@ const RETURN_ORDER: readonly { key: ReturnDimension; label: string }[] = [
   { key: "segment", label: "Phân khúc" },
   { key: "leadGroup", label: "Nhóm thời gian giao" },
 ];
+
+function getKpiNumericValue(
+  id: KpiId,
+  summary: KpiSummary
+): number | null {
+  switch (id) {
+    case "revenue":
+      return summary.revenue;
+    case "grossProfit":
+      return summary.grossProfit;
+    case "grossMargin":
+      return summary.grossMargin;
+    case "aov":
+      return summary.aov;
+    case "targetAttainment":
+      return summary.targetAttainment;
+    case "returnRate":
+      return summary.returnRate;
+  }
+}
+
+function renderExecSummaryIcon(insightId: string) {
+  if (insightId === "I1") {
+    return (
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <path
+          d="M3.5 14L8 9.5L11 12L16.5 6M13 6H16.5V9.5"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+  if (insightId === "I2") {
+    return (
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <path
+          d="M4 16H16M6 13.5V9M10 13.5V5.5M14 13.5V7.5"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+        />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path
+        d="M10 3L16 5.5V9.8C16 13.4 13.5 16.2 10 17.2C6.5 16.2 4 13.4 4 9.8V5.5L10 3Z"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M7.5 10L9.3 11.8L12.8 8.3"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
 
 function formatKpiValue(id: KpiId, summary: KpiSummary): string {
   const val = summary[id];
@@ -301,9 +367,23 @@ export function KpiDiagnosisTab({
       <section id="panel-kpi" role="tabpanel" aria-labelledby="tab-kpi">
         <div className="card">
           <h2>KPI &amp; Chẩn đoán biến động</h2>
-          <div className="notice-banner notice-banner--info">
-            Chạy Agent ở tab Dữ liệu để xem kết quả.
-          </div>
+          {runState.status === "running" ? (
+            <div className="skeleton-running-panel" aria-live="polite">
+              <div className="notice-banner notice-banner--info" style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <span className="spinner" aria-hidden="true" />
+                <span>Đang tính chỉ số KPI và phân rã Q3 → Q4...</span>
+              </div>
+              <div className="skeleton-grid" aria-hidden="true">
+                <div className="skeleton-box" />
+                <div className="skeleton-box" />
+                <div className="skeleton-box" />
+              </div>
+            </div>
+          ) : (
+            <div className="notice-banner notice-banner--info">
+              Chạy Agent ở tab Dữ liệu để xem kết quả.
+            </div>
+          )}
           <div className="btn-row">
             <button
               type="button"
@@ -368,6 +448,9 @@ export function KpiDiagnosisTab({
   const c4Svg = isComparable
     ? buildChannelShareStackedChart(diagOutput.decomposition.channel)
     : null;
+  const c4DonutSvg = isComparable
+    ? buildChannelQ4DonutChart(diagOutput.decomposition.channel)
+    : null;
   const c6Svg = isComparable
     ? buildWaterfallDecomposeChart(diagOutput.decomposition.channel, "Kênh")
     : null;
@@ -405,12 +488,67 @@ export function KpiDiagnosisTab({
 
   return (
     <section id="panel-kpi" role="tabpanel" aria-labelledby="tab-kpi">
+      {activeInsights.length > 0 && (
+        <div className="exec-summary-wrap">
+          <div className="card exec-summary-card">
+            <div className="exec-summary-head">
+              <h2>Kết luận điều hành</h2>
+              <span
+                className={
+                  activeAi && activeAi.generatedBy === "gemini"
+                    ? "badge badge-info"
+                    : "badge badge-neutral"
+                }
+              >
+                {activeAi && activeAi.generatedBy === "gemini"
+                  ? "AI viết lại"
+                  : "Bản phân tích theo luật"}
+              </span>
+            </div>
+            <ul className="exec-summary-list">
+              {activeInsights.slice(0, 3).map((ins) => (
+                <li key={ins.id} className="exec-summary-item">
+                  <span className="exec-summary-icon" aria-hidden="true">
+                    {renderExecSummaryIcon(ins.id)}
+                  </span>
+                  <div className="exec-summary-body">
+                    <span className="badge badge-neutral exec-summary-id">
+                      {ins.id}
+                    </span>
+                    <span className="exec-summary-headline">
+                      {ins.headline}
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
+
       <div className="card">
         <h2>Chỉ số KPI theo kỳ (Q3, Q4 và Cả năm 2025)</h2>
 
         <div className="kpi-card-grid">
           {kpiOutput.definitions.map((def) => {
             const delta = getKpiCardDelta(def.id, q3, q4);
+            const val3 = getKpiNumericValue(def.id, q3);
+            const val4 = getKpiNumericValue(def.id, q4);
+            const maxVal =
+              val3 !== null &&
+              val4 !== null &&
+              Number.isFinite(val3) &&
+              Number.isFinite(val4)
+                ? Math.max(Math.abs(val3), Math.abs(val4))
+                : 0;
+            const w3 =
+              maxVal > 0 && val3 !== null
+                ? Math.max(4, (Math.abs(val3) / maxVal) * 100)
+                : null;
+            const w4 =
+              maxVal > 0 && val4 !== null
+                ? Math.max(4, (Math.abs(val4) / maxVal) * 100)
+                : null;
             const attainmentPct =
               def.id === "targetAttainment" &&
               typeof q4.targetAttainment === "number" &&
@@ -432,11 +570,33 @@ export function KpiDiagnosisTab({
                   <span>{delta.label}</span>
                   <span
                     className="muted"
-                    style={{ fontWeight: 500, fontSize: "12.5px" }}
+                    style={{ fontWeight: 500, fontSize: "13px" }}
                   >
                     (so với Q3)
                   </span>
                 </div>
+                {w3 !== null && w4 !== null && (
+                  <div className="kpi-mini-compare" aria-hidden="true">
+                    <div className="kpi-mini-row">
+                      <span className="kpi-mini-label">Q3</span>
+                      <span className="kpi-mini-track">
+                        <span
+                          className="kpi-mini-fill kpi-mini-fill--q3"
+                          style={{ width: `${w3.toFixed(1)}%` }}
+                        />
+                      </span>
+                    </div>
+                    <div className="kpi-mini-row">
+                      <span className="kpi-mini-label">Q4</span>
+                      <span className="kpi-mini-track">
+                        <span
+                          className={`kpi-mini-fill kpi-mini-fill--q4 kpi-mini-fill--${delta.tone}`}
+                          style={{ width: `${w4.toFixed(1)}%` }}
+                        />
+                      </span>
+                    </div>
+                  </div>
+                )}
                 {def.id === "targetAttainment" && attainmentPct !== null && (
                   <div className="kpi-progress-wrap">
                     <div
@@ -599,6 +759,13 @@ export function KpiDiagnosisTab({
                   title="Cơ cấu doanh thu theo kênh Q3 và Q4"
                   question="Cơ cấu đóng góp doanh thu của các kênh bán hàng thay đổi ra sao giữa Q3 và Q4?"
                   svgHtml={c4Svg}
+                />
+                <ChartCard
+                  code="Donut Q4"
+                  title="Cơ cấu doanh thu Q4 theo kênh"
+                  question="Tỷ trọng đóng góp doanh thu Q4 năm 2025 phân bổ ra sao giữa các kênh?"
+                  svgHtml={c4DonutSvg}
+                  sourceNote="Nguồn: bảng phân rã theo kênh"
                 />
                 <ChartCard
                   code="C6"

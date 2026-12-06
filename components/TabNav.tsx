@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { RunStatus, TabId } from "../lib/ui/types";
 
 export interface TabDefinition {
@@ -125,6 +125,55 @@ interface TabNavProps {
 }
 
 export function TabNav({ activeTab, onSelectTab, runStatus }: TabNavProps) {
+  const navWrapRef = useRef<HTMLDivElement | null>(null);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+
+  useEffect(() => {
+    const el = navWrapRef.current;
+    if (!el) return;
+
+    const updateScrollIndicator = () => {
+      const remaining = el.scrollWidth - el.scrollLeft - el.clientWidth;
+      setCanScrollRight(remaining > 6);
+    };
+
+    updateScrollIndicator();
+    el.addEventListener("scroll", updateScrollIndicator, { passive: true });
+    window.addEventListener("resize", updateScrollIndicator);
+    return () => {
+      el.removeEventListener("scroll", updateScrollIndicator);
+      window.removeEventListener("resize", updateScrollIndicator);
+    };
+  }, []);
+
+  useEffect(() => {
+    const el = navWrapRef.current;
+    if (!el) return;
+
+    const remaining = el.scrollWidth - el.scrollLeft - el.clientWidth;
+    setCanScrollRight(remaining > 6);
+
+    if (el.scrollWidth <= el.clientWidth + 2) return;
+    const activeBtn = el.querySelector<HTMLButtonElement>(`#tab-${activeTab}`);
+    if (!activeBtn) return;
+
+    const targetLeft = Math.max(
+      0,
+      activeBtn.offsetLeft - (el.clientWidth - activeBtn.clientWidth) / 2
+    );
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (typeof el.scrollTo === "function") {
+      el.scrollTo({
+        left: targetLeft,
+        behavior: reducedMotion ? "auto" : "smooth",
+      });
+    } else {
+      el.scrollLeft = targetLeft;
+    }
+  }, [activeTab]);
+
   return (
     <aside className="app-sidebar" aria-label="Điều hướng chính">
       <div className="sidebar-brand">
@@ -140,30 +189,37 @@ export function TabNav({ activeTab, onSelectTab, runStatus }: TabNavProps) {
         </div>
       </div>
 
-      <div className="tab-nav-wrap">
-        <nav className="tab-nav" role="tablist" aria-label="Điều hướng phân tích">
-          {APP_TABS.map((tab) => {
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                aria-controls={`panel-${tab.id}`}
-                id={`tab-${tab.id}`}
-                className={`tab-btn${isActive ? " tab-btn--active" : ""}`}
-                onClick={() => onSelectTab(tab.id)}
-              >
-                {renderTabIcon(tab.id)}
-                <span className="tab-btn-label">{tab.label}</span>
-                {tab.id === "data" && runStatus === "running" && (
-                  <span className="spinner spinner--light tab-spinner" aria-hidden="true" />
-                )}
-              </button>
-            );
-          })}
-        </nav>
+      <div
+        className={`sidebar-nav-shell${
+          canScrollRight ? " is-scrollable-right" : ""
+        }`}
+      >
+        <div className="tab-nav-wrap" ref={navWrapRef}>
+          <nav className="tab-nav" role="tablist" aria-label="Điều hướng phân tích">
+            {APP_TABS.map((tab) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  aria-controls={`panel-${tab.id}`}
+                  id={`tab-${tab.id}`}
+                  className={`tab-btn${isActive ? " tab-btn--active" : ""}`}
+                  onClick={() => onSelectTab(tab.id)}
+                >
+                  {renderTabIcon(tab.id)}
+                  <span className="tab-btn-label">{tab.label}</span>
+                  {tab.id === "data" && runStatus === "running" && (
+                    <span className="spinner spinner--light tab-spinner" aria-hidden="true" />
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+        <span className="tab-scroll-fade-right" aria-hidden="true" />
       </div>
 
       <div className="sidebar-footer-note">Dữ liệu giả lập phục vụ thi</div>
