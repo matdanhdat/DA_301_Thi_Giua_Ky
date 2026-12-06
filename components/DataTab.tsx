@@ -188,11 +188,33 @@ export function DataTab({
               disabled={isRunning}
               onChange={() => onChangeSource("builtin")}
             />
-            <div>
-              <strong>Dữ liệu có sẵn De_03</strong>
-              <div className="muted" style={{ fontSize: "13.5px" }}>
-                Sử dụng bộ dữ liệu chuẩn trong thư mục hệ thống để kiểm chứng
-                đầy đủ quy trình.
+            <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 20 20"
+                fill="none"
+                aria-hidden="true"
+                style={{ color: "var(--blue)", flexShrink: 0, marginTop: 2 }}
+              >
+                <ellipse cx="10" cy="5" rx="6" ry="2.2" stroke="currentColor" strokeWidth="1.6" />
+                <path
+                  d="M4 5V10C4 11.2 6.69 12.2 10 12.2C13.31 12.2 16 11.2 16 10V5"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                />
+                <path
+                  d="M4 10V15C4 16.2 6.69 17.2 10 17.2C13.31 17.2 16 16.2 16 15V10"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                />
+              </svg>
+              <div>
+                <strong>Dữ liệu có sẵn De_03</strong>
+                <div className="muted" style={{ fontSize: "13.5px" }}>
+                  Sử dụng bộ dữ liệu chuẩn trong thư mục hệ thống để kiểm chứng
+                  đầy đủ quy trình.
+                </div>
               </div>
             </div>
           </label>
@@ -210,11 +232,35 @@ export function DataTab({
               disabled={isRunning}
               onChange={() => onChangeSource("upload")}
             />
-            <div>
-              <strong>Tải lên 1–3 file .csv</strong>
-              <div className="muted" style={{ fontSize: "13.5px" }}>
-                Đọc trực tiếp văn bản CSV từ máy bạn và kiểm tra hợp lệ trước khi
-                gửi.
+            <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 20 20"
+                fill="none"
+                aria-hidden="true"
+                style={{ color: "var(--blue)", flexShrink: 0, marginTop: 2 }}
+              >
+                <path
+                  d="M10 13V4.5M10 4.5L6.5 8M10 4.5L13.5 8"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M3.5 13.5V15.5C3.5 16.05 3.95 16.5 4.5 16.5H15.5C16.05 16.5 16.5 16.05 16.5 15.5V13.5"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                />
+              </svg>
+              <div>
+                <strong>Tải lên 1–3 file .csv</strong>
+                <div className="muted" style={{ fontSize: "13.5px" }}>
+                  Đọc trực tiếp văn bản CSV từ máy bạn và kiểm tra hợp lệ trước khi
+                  gửi.
+                </div>
               </div>
             </div>
           </label>
@@ -252,7 +298,25 @@ export function DataTab({
               }}
               onDrop={handleDrop}
             >
-              <p style={{ margin: "0 0 10px", fontWeight: 600 }}>
+              <div className="dropzone-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M7 18C4.79 18 3 16.21 3 14C3 11.98 4.5 10.31 6.45 10.04C7.2 7.15 9.83 5 13 5C16.87 5 20 8.13 20 12C20 12.16 19.99 12.31 19.98 12.46C21.17 13.09 22 14.34 22 15.8C22 17.85 20.34 19.5 18.3 19.5H7"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M12 18V11M12 11L9.2 13.8M12 11L14.8 13.8"
+                    stroke="currentColor"
+                    strokeWidth="1.9"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </div>
+              <p style={{ margin: "0 0 10px", fontWeight: 600, color: "var(--navy)" }}>
                 Kéo và thả 1–{MAX_UPLOAD_FILES} tệp .csv vào đây hoặc bấm chọn
                 tệp
               </p>
@@ -430,7 +494,9 @@ export function DataTab({
           <h3>Tiến độ và trạng thái chạy</h3>
 
           <ul className="progress-list">
-            <li className="progress-item">
+            <li
+              className={`progress-item progress-item--${runState.stepProgress.agent}`}
+            >
               <div className="progress-item-left">
                 {runState.stepProgress.agent === "running" && (
                   <span className="spinner" aria-hidden="true" />
@@ -457,7 +523,9 @@ export function DataTab({
               </div>
             </li>
 
-            <li className="progress-item">
+            <li
+              className={`progress-item progress-item--${runState.stepProgress.insights}`}
+            >
               <div className="progress-item-left">
                 {runState.stepProgress.insights === "running" && (
                   <span className="spinner" aria-hidden="true" />
@@ -484,6 +552,14 @@ export function DataTab({
               </div>
             </li>
           </ul>
+
+          {isRunning && !agentData && (
+            <div className="skeleton-grid" aria-hidden="true">
+              <div className="skeleton-box" />
+              <div className="skeleton-box" />
+              <div className="skeleton-box" />
+            </div>
+          )}
 
           {runState.status === "done" && (
             <div

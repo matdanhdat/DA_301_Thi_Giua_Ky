@@ -39,3 +39,5 @@ Module 14b: lib/ui/limits.ts, lib/ui/types.ts, lib/ui/runner.ts, app/layout.tsx,
 Module 14c: lib/ui/fetch_text.ts, lib/ui/format.ts, lib/ui/csv_export.ts, components/QualityTab.tsx, components/EdaTab.tsx, components/KpiDiagnosisTab.tsx, components/AgentReportTab.tsx, tests/ui_downloads.test.ts, scripts/e2e_ui.ts (và cập nhật lib/ui/types.ts, lib/ui/index.ts, app/globals.css, app/page.tsx, package.json, .gitignore). Module sau KHÔNG được sửa trừ khi được yêu cầu rõ.
 
 Module 14d: components/StopNoticeBanner.tsx, docs/HUONG_DAN_SU_DUNG.md (và cập nhật components/DataTab.tsx, components/QualityTab.tsx, components/EdaTab.tsx, components/KpiDiagnosisTab.tsx, components/AgentReportTab.tsx, components/PlaceholderTab.tsx, scripts/e2e_ui.ts). Module sau KHÔNG được sửa trừ khi được yêu cầu rõ.
+
+Module 15: làm đẹp giao diện (cập nhật app/globals.css, app/layout.tsx, app/page.tsx, components/TabNav.tsx, components/OverviewTab.tsx, components/DataTab.tsx, components/StopNoticeBanner.tsx, components/KpiDiagnosisTab.tsx, components/QualityTab.tsx, components/EdaTab.tsx, components/AgentReportTab.tsx). Module sau KHÔNG được sửa trừ khi được yêu cầu rõ.

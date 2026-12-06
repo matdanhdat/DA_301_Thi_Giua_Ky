@@ -92,7 +92,38 @@ export function StopNoticeBanner({ code, message }: StopNoticeBannerProps) {
       role="alert"
       style={{ marginTop: 14 }}
     >
-      <p style={{ margin: "0 0 6px", fontWeight: 700 }}>{formatted.title}</p>
+      <p
+        style={{
+          margin: "0 0 6px",
+          fontWeight: 700,
+          display: "flex",
+          alignItems: "center",
+          gap: 8,
+        }}
+      >
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 20 20"
+          fill="none"
+          aria-hidden="true"
+          style={{ color: "var(--orange)", flexShrink: 0 }}
+        >
+          <path
+            d="M10 3L18 17H2L10 3Z"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M10 8V12M10 14.5H10.01"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+        </svg>
+        <span>{formatted.title}</span>
+      </p>
       <p style={{ margin: "0 0 6px" }}>{formatted.detail}</p>
       <p style={{ margin: 0, fontSize: "13.5px" }}>{formatted.guidance}</p>
     </div>

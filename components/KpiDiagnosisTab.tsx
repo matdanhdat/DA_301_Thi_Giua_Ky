@@ -83,6 +83,45 @@ function formatKpiChange(
   return fmtPP(v4 - v3);
 }
 
+function getKpiCardDelta(
+  id: KpiId,
+  q3: KpiSummary,
+  q4: KpiSummary
+): {
+  arrow: string;
+  label: string;
+  tone: "good" | "bad" | "neutral";
+} {
+  const v3 = q3[id];
+  const v4 = q4[id];
+  if (v3 === null || v4 === null) {
+    return { arrow: "—", label: fmtPct(null), tone: "neutral" };
+  }
+
+  const diff = v4 - v3;
+  const isZero = Math.abs(diff) < 1e-12;
+  const arrow = isZero ? "→" : diff > 0 ? "↑" : "↓";
+
+  let tone: "good" | "bad" | "neutral" = "neutral";
+  if (!isZero) {
+    if (id === "returnRate") {
+      tone = diff > 0 ? "bad" : "good";
+    } else {
+      tone = diff < 0 ? "bad" : "good";
+    }
+  }
+
+  let label: string;
+  if (id === "revenue" || id === "grossProfit" || id === "aov") {
+    const pct = v3 === 0 ? null : diff / v3;
+    label = pct !== null ? fmtSignedPct(pct) : `${fmtInt(diff)} VNĐ`;
+  } else {
+    label = fmtPP(diff);
+  }
+
+  return { arrow, label, tone };
+}
+
 function DecomposeCard({
   label,
   decomp,
@@ -324,10 +363,85 @@ export function KpiDiagnosisTab({
     ...year2025.naReasons.map((r) => `Cả năm 2025: ${r}`),
   ];
 
+  const totalDeltaTone =
+    diagOutput.headlineFacts.totalDelta < 0
+      ? "bad"
+      : diagOutput.headlineFacts.totalDelta > 0
+        ? "good"
+        : "neutral";
+  const returnDeltaTone =
+    baseAttr.deltaTotalPP !== null && baseAttr.deltaTotalPP > 0
+      ? "bad"
+      : baseAttr.deltaTotalPP !== null && baseAttr.deltaTotalPP < 0
+        ? "good"
+        : "neutral";
+
   return (
     <section id="panel-kpi" role="tabpanel" aria-labelledby="tab-kpi">
       <div className="card">
         <h2>Chỉ số KPI theo kỳ (Q3, Q4 và Cả năm 2025)</h2>
+
+        <div className="kpi-card-grid">
+          {kpiOutput.definitions.map((def) => {
+            const delta = getKpiCardDelta(def.id, q3, q4);
+            const attainmentPct =
+              def.id === "targetAttainment" &&
+              typeof q4.targetAttainment === "number" &&
+              Number.isFinite(q4.targetAttainment)
+                ? Math.min(100, Math.max(0, q4.targetAttainment * 100))
+                : null;
+
+            return (
+              <div key={def.id} className="kpi-highlight-card">
+                <div className="kpi-highlight-head">
+                  <span className="kpi-highlight-title">{def.name}</span>
+                  <span className="kpi-period-pill">Q4 2025</span>
+                </div>
+                <div className="kpi-highlight-value">
+                  {formatKpiValue(def.id, q4)}
+                </div>
+                <div className={`kpi-delta-row kpi-delta--${delta.tone}`}>
+                  <span aria-hidden="true">{delta.arrow}</span>
+                  <span>{delta.label}</span>
+                  <span
+                    className="muted"
+                    style={{ fontWeight: 500, fontSize: "12.5px" }}
+                  >
+                    (so với Q3)
+                  </span>
+                </div>
+                {def.id === "targetAttainment" && attainmentPct !== null && (
+                  <div className="kpi-progress-wrap">
+                    <div
+                      className="kpi-progress-track"
+                      role="progressbar"
+                      aria-valuenow={Math.round(attainmentPct)}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-label="Tiến độ hoàn thành chỉ tiêu Q4"
+                    >
+                      <div
+                        className="kpi-progress-fill"
+                        style={{ width: `${attainmentPct.toFixed(1)}%` }}
+                      />
+                    </div>
+                    <div className="kpi-progress-caption">
+                      Q3: {formatKpiValue(def.id, q3)} · Cả năm 2025:{" "}
+                      {formatKpiValue(def.id, year2025)}
+                    </div>
+                  </div>
+                )}
+                {def.id !== "targetAttainment" && (
+                  <div className="kpi-progress-caption">
+                    Q3: {formatKpiValue(def.id, q3)} · Cả năm:{" "}
+                    {formatKpiValue(def.id, year2025)}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
         <div className="table-wrap">
           <table>
             <thead>
@@ -340,20 +454,25 @@ export function KpiDiagnosisTab({
               </tr>
             </thead>
             <tbody>
-              {kpiOutput.definitions.map((def) => (
-                <tr key={def.id}>
-                  <td>
-                    <strong>{def.name}</strong>
-                    <div className="muted" style={{ fontSize: "12.5px" }}>
-                      <code>{def.id}</code>
-                    </div>
-                  </td>
-                  <td className="num">{formatKpiValue(def.id, q3)}</td>
-                  <td className="num">{formatKpiValue(def.id, q4)}</td>
-                  <td className="num">{formatKpiValue(def.id, year2025)}</td>
-                  <td className="num">{formatKpiChange(def.id, q3, q4)}</td>
-                </tr>
-              ))}
+              {kpiOutput.definitions.map((def) => {
+                const delta = getKpiCardDelta(def.id, q3, q4);
+                return (
+                  <tr key={def.id}>
+                    <td>
+                      <strong>{def.name}</strong>
+                      <div className="muted" style={{ fontSize: "12.5px" }}>
+                        <code>{def.id}</code>
+                      </div>
+                    </td>
+                    <td className="num">{formatKpiValue(def.id, q3)}</td>
+                    <td className="num">{formatKpiValue(def.id, q4)}</td>
+                    <td className="num">{formatKpiValue(def.id, year2025)}</td>
+                    <td className={`num kpi-delta--${delta.tone}`} style={{ fontWeight: 600 }}>
+                      {formatKpiChange(def.id, q3, q4)}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -378,10 +497,11 @@ export function KpiDiagnosisTab({
         <div className="summary-grid">
           <div className="summary-box">
             <div className="summary-label">Chênh lệch doanh thu Q3 → Q4</div>
-            <div className="summary-value">
+            <div className={`summary-value kpi-delta--${totalDeltaTone}`}>
               {fmtInt(diagOutput.headlineFacts.totalDelta)} VNĐ
             </div>
-            <div className="muted" style={{ fontSize: "12.5px", marginTop: 4 }}>
+            <div className={`kpi-delta--${totalDeltaTone}`} style={{ fontSize: "13px", fontWeight: 700, marginTop: 4 }}>
+              {diagOutput.headlineFacts.totalDelta < 0 ? "↓ " : diagOutput.headlineFacts.totalDelta > 0 ? "↑ " : ""}
               {fmtSignedPct(diagOutput.decomposition.category.pctChangeTotal)}
             </div>
           </div>
@@ -390,7 +510,8 @@ export function KpiDiagnosisTab({
             <div className="summary-value">
               {fmtPct(baseAttr.rate3)} → {fmtPct(baseAttr.rate4)}
             </div>
-            <div className="muted" style={{ fontSize: "12.5px", marginTop: 4 }}>
+            <div className={`kpi-delta--${returnDeltaTone}`} style={{ fontSize: "13px", fontWeight: 700, marginTop: 4 }}>
+              {baseAttr.deltaTotalPP !== null && baseAttr.deltaTotalPP > 0 ? "↑ " : baseAttr.deltaTotalPP !== null && baseAttr.deltaTotalPP < 0 ? "↓ " : ""}
               {fmtPP(
                 baseAttr.deltaTotalPP !== null
                   ? baseAttr.deltaTotalPP / 100

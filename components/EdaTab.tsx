@@ -199,17 +199,17 @@ export function EdaTab({ runState, onGoToData }: EdaTabProps) {
       <div className="card">
         <h2>Thống kê mô tả doanh thu giao dịch COMPLETED</h2>
         <div className="summary-grid">
-          <div className="summary-box">
+          <div className="summary-box" style={{ borderTopColor: "var(--blue)" }}>
             <div className="summary-label">Số giao dịch COMPLETED (n)</div>
             <div className="summary-value">{fmtInt(s.n)}</div>
           </div>
-          <div className="summary-box">
+          <div className="summary-box" style={{ borderTopColor: "var(--navy)" }}>
             <div className="summary-label">Trung bình (mean)</div>
             <div className="summary-value">
               {s.mean !== null ? `${fmtInt(s.mean)} VNĐ` : "không tính được"}
             </div>
           </div>
-          <div className="summary-box">
+          <div className="summary-box" style={{ borderTopColor: "var(--sky)" }}>
             <div className="summary-label">Trung vị (median)</div>
             <div className="summary-value">
               {s.median !== null
@@ -240,7 +240,13 @@ export function EdaTab({ runState, onGoToData }: EdaTabProps) {
               IQR: {fmtAuto(s.iqr)} VNĐ
             </div>
           </div>
-          <div className="summary-box">
+          <div
+            className="summary-box"
+            style={{
+              borderTopColor:
+                s.nAboveUpperFence > 0 ? "var(--orange)" : "var(--green)",
+            }}
+          >
             <div className="summary-label">Ngưỡng ngoại lai trên &amp; số lượng</div>
             <div className="summary-value" style={{ fontSize: "14.5px" }}>
               {s.upperFence !== null

@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Đồng Xanh Analytics",
+  title: "Đồng Xanh Analytics — Sữa Đồng Xanh",
   description:
-    "Hệ thống Agent phân tích doanh thu, chất lượng dữ liệu và tỷ lệ trả lại",
+    "Data Analytics Agent cho Công ty Thực phẩm Sữa Đồng Xanh",
 };
 
 export default function RootLayout({
@@ -14,7 +14,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="vi">
-      <body>{children}</body>
+      <body className="dx-body">{children}</body>
     </html>
   );
 }

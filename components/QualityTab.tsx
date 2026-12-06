@@ -132,25 +132,64 @@ export function QualityTab({ runState, onGoToData }: QualityTabProps) {
             <div className="summary-label">Tổng dòng thô</div>
             <div className="summary-value">{fmtInt(recon.rawTotal)}</div>
           </div>
-          <div className="summary-box">
+          <div
+            className="summary-box"
+            style={{ borderTopColor: "var(--green)" }}
+          >
             <div className="summary-label">Dòng sạch (clean)</div>
-            <div className="summary-value">{fmtInt(recon.clean)}</div>
+            <div className="summary-value" style={{ color: "var(--green)" }}>
+              {fmtInt(recon.clean)}
+            </div>
           </div>
-          <div className="summary-box">
+          <div
+            className="summary-box"
+            style={{
+              borderTopColor:
+                recon.quarantine > 0 ? "var(--orange)" : "var(--green)",
+            }}
+          >
             <div className="summary-label">Dòng cách ly (quarantine)</div>
-            <div className="summary-value">{fmtInt(recon.quarantine)}</div>
+            <div
+              className="summary-value"
+              style={{
+                color: recon.quarantine > 0 ? "var(--orange)" : "var(--navy)",
+              }}
+            >
+              {fmtInt(recon.quarantine)}
+            </div>
           </div>
-          <div className="summary-box">
+          <div
+            className="summary-box"
+            style={{
+              borderTopColor:
+                recon.duplicates > 0 ? "var(--sky)" : "var(--navy)",
+            }}
+          >
             <div className="summary-label">Bản trùng (duplicates)</div>
             <div className="summary-value">{fmtInt(recon.duplicates)}</div>
           </div>
-          <div className="summary-box">
+          <div
+            className="summary-box"
+            style={{ borderTopColor: "var(--blue)" }}
+          >
             <div className="summary-label">Tỷ lệ dữ liệu sạch</div>
             <div className="summary-value">{fmtPct(recon.cleanRatio)}</div>
           </div>
-          <div className="summary-box">
+          <div
+            className="summary-box"
+            style={{
+              borderTopColor: recon.balanced
+                ? "var(--green)"
+                : "var(--orange)",
+            }}
+          >
             <div className="summary-label">Cân bằng đối soát</div>
-            <div className="summary-value">
+            <div
+              className="summary-value"
+              style={{
+                color: recon.balanced ? "var(--green)" : "var(--orange)",
+              }}
+            >
               {recon.balanced ? "Khớp (cân bằng)" : "Không khớp"}
             </div>
           </div>

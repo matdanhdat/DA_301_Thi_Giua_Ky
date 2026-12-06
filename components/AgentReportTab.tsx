@@ -53,16 +53,38 @@ const EXPORT_BUTTONS: readonly {
 function translateSkillStatus(status: string): {
   label: string;
   badgeClass: string;
+  mark: string;
+  markClass: string;
 } {
   switch (status) {
     case "passed":
-      return { label: "Đạt", badgeClass: "badge badge-ok" };
+      return {
+        label: "Đạt",
+        badgeClass: "badge badge-ok",
+        mark: "✓",
+        markClass: "skill-status-mark skill-status-mark--ok",
+      };
     case "warning":
-      return { label: "Có cảnh báo", badgeClass: "badge badge-warn" };
+      return {
+        label: "Có cảnh báo",
+        badgeClass: "badge badge-warn",
+        mark: "!",
+        markClass: "skill-status-mark skill-status-mark--warn",
+      };
     case "stopped":
-      return { label: "Dừng", badgeClass: "badge badge-warn" };
+      return {
+        label: "Dừng",
+        badgeClass: "badge badge-err",
+        mark: "✗",
+        markClass: "skill-status-mark skill-status-mark--fail",
+      };
     default:
-      return { label: "Bỏ qua", badgeClass: "badge badge-neutral" };
+      return {
+        label: "Bỏ qua",
+        badgeClass: "badge badge-neutral",
+        mark: "—",
+        markClass: "skill-status-mark skill-status-mark--neutral",
+      };
   }
 }
 
@@ -292,36 +314,36 @@ export function AgentReportTab({
     <section id="panel-agent" role="tabpanel" aria-labelledby="tab-agent">
       <div className="card">
         <h2>Chuỗi 4 Skill của Agent</h2>
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Skill</th>
-                <th>Mã</th>
-                <th>Trạng thái</th>
-                <th className="num">Thời gian</th>
-              </tr>
-            </thead>
-            <tbody>
-              {agent.steps.map((step) => {
-                const st = translateSkillStatus(step.status);
-                return (
-                  <tr key={step.skillId}>
-                    <td>
-                      <strong>{step.skillName}</strong>
-                    </td>
-                    <td>
+        <div className="skill-card-grid">
+          {agent.steps.map((step) => {
+            const st = translateSkillStatus(step.status);
+            const checksPassed = step.checks.filter((c) => c.passed).length;
+            return (
+              <div key={step.skillId} className="skill-card">
+                <div className="skill-card-left">
+                  <span className={st.markClass} aria-hidden="true">
+                    {st.mark}
+                  </span>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontWeight: 700, color: "var(--navy)" }}>
+                      {step.skillName}
+                    </div>
+                    <div className="muted" style={{ fontSize: "12.5px" }}>
                       <code>{step.skillId}</code>
-                    </td>
-                    <td>
-                      <span className={st.badgeClass}>{st.label}</span>
-                    </td>
-                    <td className="num">{fmtInt(step.durationMs)} ms</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                    </div>
+                    <div
+                      className="muted"
+                      style={{ fontSize: "13px", marginTop: 4 }}
+                    >
+                      Chốt đạt: {fmtInt(checksPassed)}/{fmtInt(step.checks.length)} ·{" "}
+                      {fmtInt(step.durationMs)} ms
+                    </div>
+                  </div>
+                </div>
+                <span className={st.badgeClass}>{st.label}</span>
+              </div>
+            );
+          })}
         </div>
       </div>
 
@@ -333,28 +355,30 @@ export function AgentReportTab({
               <tr>
                 <th>Mã chốt</th>
                 <th>Skill</th>
-                <th>Mức độ</th>
-                <th>Kết quả</th>
+                <th className="col-nowrap">Mức độ</th>
+                <th className="col-nowrap">Kết quả</th>
                 <th>Chi tiết</th>
               </tr>
             </thead>
             <tbody>
               {agent.checkpoints.map((cp) => (
                 <tr key={cp.id}>
-                  <td>
+                  <td className="col-nowrap">
                     <code>{cp.id}</code>
                   </td>
-                  <td>
+                  <td className="col-nowrap">
                     <code>{cp.step}</code>
                   </td>
-                  <td>
+                  <td className="col-nowrap">
                     {cp.severity === "blocker"
                       ? "Bắt buộc"
                       : cp.severity === "warning"
                         ? "Cảnh báo"
-                        : cp.severity}
+                        : cp.severity === "info"
+                          ? "Thông tin"
+                          : cp.severity}
                   </td>
-                  <td>
+                  <td className="col-nowrap">
                     <span
                       className={
                         cp.passed ? "badge badge-ok" : "badge badge-err"
@@ -384,18 +408,18 @@ export function AgentReportTab({
                 <tr>
                   <th>Mã chốt</th>
                   <th>Skill</th>
-                  <th>Hành động</th>
+                  <th className="col-nowrap">Hành động</th>
                   <th>Điều kiện</th>
                 </tr>
               </thead>
               <tbody>
                 {stopRules.map((rule) => (
                   <tr key={rule.checkId}>
-                    <td>
+                    <td className="col-nowrap">
                       <code>{rule.checkId}</code>
                     </td>
                     <td>{rule.skillName}</td>
-                    <td>
+                    <td className="col-nowrap">
                       <span
                         className={
                           rule.action === "STOP"
@@ -427,32 +451,34 @@ export function AgentReportTab({
           khi tải xuống.
         </p>
 
-        <div className="btn-row">
-          {EXPORT_BUTTONS.map((btn) => (
-            <button
-              key={btn.file}
-              type="button"
-              className="btn btn-secondary"
-              disabled={exportingFile !== null}
-              title={btn.description}
-              onClick={() => void handleExportCsv(btn.file)}
-            >
-              {exportingFile === btn.file && (
-                <span className="spinner" aria-hidden="true" />
-              )}
-              <span>{btn.buttonLabel}</span>
-            </button>
-          ))}
+        <div className="export-group-box">
+          <div className="btn-row" style={{ marginTop: 0 }}>
+            {EXPORT_BUTTONS.map((btn) => (
+              <button
+                key={btn.file}
+                type="button"
+                className="btn btn-secondary"
+                disabled={exportingFile !== null}
+                title={btn.description}
+                onClick={() => void handleExportCsv(btn.file)}
+              >
+                {exportingFile === btn.file && (
+                  <span className="spinner" aria-hidden="true" />
+                )}
+                <span>{btn.buttonLabel}</span>
+              </button>
+            ))}
 
-          {exportingFile !== null && (
-            <button
-              type="button"
-              className="btn-danger-ghost"
-              onClick={() => exportAbortRef.current?.abort()}
-            >
-              Huỷ
-            </button>
-          )}
+            {exportingFile !== null && (
+              <button
+                type="button"
+                className="btn-danger-ghost"
+                onClick={() => exportAbortRef.current?.abort()}
+              >
+                Huỷ
+              </button>
+            )}
+          </div>
         </div>
 
         {exportProgress && (
@@ -544,7 +570,7 @@ export function AgentReportTab({
         )}
 
         {reportHtml && (
-          <div style={{ marginTop: 14 }}>
+          <div className="report-frame-wrap">
             <iframe
               title="Báo cáo phân tích Đồng Xanh"
               srcDoc={reportHtml}

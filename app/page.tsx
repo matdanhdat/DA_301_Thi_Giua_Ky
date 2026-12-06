@@ -239,90 +239,94 @@ export default function HomePage() {
 
   return (
     <div className="app-shell">
-      <header className="app-header">
-        <div className="header-inner">
-          <div className="brand-block">
-            <h1 className="brand-title">Đồng Xanh Analytics</h1>
-            <p className="brand-subtitle">
-              Phân tích doanh thu, chất lượng dữ liệu và tỷ lệ trả lại
-            </p>
-          </div>
-          <div className={headerStatus.chipClass} aria-live="polite">
-            {runState.status === "running" && (
-              <span className="spinner spinner--light" aria-hidden="true" />
-            )}
-            <span>{headerStatus.label}</span>
-          </div>
-        </div>
-      </header>
-
       <TabNav
         activeTab={activeTab}
         onSelectTab={setActiveTab}
         runStatus={runState.status}
       />
 
-      <main className="main-container">
-        {activeTab === "overview" && (
-          <OverviewTab onStart={() => setActiveTab("data")} />
-        )}
+      <div className="app-workspace">
+        <header className="app-header">
+          <div className="header-inner">
+            <div className="brand-block">
+              <h1 className="brand-title">Đồng Xanh Analytics</h1>
+              <p className="brand-subtitle">
+                Data Analytics Agent cho Công ty Thực phẩm Sữa Đồng Xanh
+              </p>
+            </div>
+            <div className={headerStatus.chipClass} aria-live="polite">
+              {runState.status === "running" ? (
+                <span className="spinner spinner--light" aria-hidden="true" />
+              ) : (
+                <span className="status-dot" aria-hidden="true" />
+              )}
+              <span>{headerStatus.label}</span>
+            </div>
+          </div>
+        </header>
 
-        {activeTab === "data" && (
-          <DataTab
-            source={source}
-            files={files}
-            validationError={validationError}
-            readError={readError}
-            runState={runState}
-            onChangeSource={handleChangeSource}
-            onReplaceFiles={handleReplaceFiles}
-            onAppendFiles={handleAppendFiles}
-            onRemoveFile={handleRemoveFile}
-            onClearFiles={handleClearFiles}
-            onSetReadError={setReadError}
-            onRunAgent={() => void runAll({ force: false })}
-            onRunAgain={() => void runAll({ force: true })}
-            onClearResults={handleClearResults}
-          />
-        )}
+        <main className="main-container">
+          {activeTab === "overview" && (
+            <OverviewTab onStart={() => setActiveTab("data")} />
+          )}
 
-        {activeTab === "quality" && (
-          <QualityTab
-            runState={runState}
-            onGoToData={() => setActiveTab("data")}
-          />
-        )}
+          {activeTab === "data" && (
+            <DataTab
+              source={source}
+              files={files}
+              validationError={validationError}
+              readError={readError}
+              runState={runState}
+              onChangeSource={handleChangeSource}
+              onReplaceFiles={handleReplaceFiles}
+              onAppendFiles={handleAppendFiles}
+              onRemoveFile={handleRemoveFile}
+              onClearFiles={handleClearFiles}
+              onSetReadError={setReadError}
+              onRunAgent={() => void runAll({ force: false })}
+              onRunAgain={() => void runAll({ force: true })}
+              onClearResults={handleClearResults}
+            />
+          )}
 
-        {activeTab === "eda" && (
-          <EdaTab
-            runState={runState}
-            onGoToData={() => setActiveTab("data")}
-          />
-        )}
+          {activeTab === "quality" && (
+            <QualityTab
+              runState={runState}
+              onGoToData={() => setActiveTab("data")}
+            />
+          )}
 
-        {activeTab === "kpi" && (
-          <KpiDiagnosisTab
-            runState={runState}
-            aiState={aiState}
-            onToggleAi={(enable) => void handleToggleAi(enable)}
-            onUseRuleBased={handleUseRuleBased}
-            onGoToData={() => setActiveTab("data")}
-          />
-        )}
+          {activeTab === "eda" && (
+            <EdaTab
+              runState={runState}
+              onGoToData={() => setActiveTab("data")}
+            />
+          )}
 
-        {activeTab === "agent" && (
-          <AgentReportTab
-            source={source}
-            files={files}
-            runState={runState}
-            onGoToData={() => setActiveTab("data")}
-          />
-        )}
-      </main>
+          {activeTab === "kpi" && (
+            <KpiDiagnosisTab
+              runState={runState}
+              aiState={aiState}
+              onToggleAi={(enable) => void handleToggleAi(enable)}
+              onUseRuleBased={handleUseRuleBased}
+              onGoToData={() => setActiveTab("data")}
+            />
+          )}
 
-      <footer className="app-footer">
-        Đồng Xanh Analytics — Dữ liệu giả lập phục vụ thi.
-      </footer>
+          {activeTab === "agent" && (
+            <AgentReportTab
+              source={source}
+              files={files}
+              runState={runState}
+              onGoToData={() => setActiveTab("data")}
+            />
+          )}
+        </main>
+
+        <footer className="app-footer">
+          Đồng Xanh Analytics — Dữ liệu giả lập phục vụ thi.
+        </footer>
+      </div>
     </div>
   );
 }
