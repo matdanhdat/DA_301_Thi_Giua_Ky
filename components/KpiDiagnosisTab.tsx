@@ -18,6 +18,7 @@ import type {
   SkillDiagnosisOutput,
   SkillKpiOutput,
 } from "../lib/ui/types";
+import { StopNoticeBanner } from "./StopNoticeBanner";
 
 export interface AiRewriteUiState {
   enabled: boolean;
@@ -231,13 +232,10 @@ export function KpiDiagnosisTab({
         <section id="panel-kpi" role="tabpanel" aria-labelledby="tab-kpi">
           <div className="card">
             <h2>KPI &amp; Chẩn đoán biến động</h2>
-            <div className="notice-banner notice-banner--warn">
-              <p style={{ margin: "0 0 6px", fontWeight: 700 }}>
-                Agent dừng tại chốt kiểm tra (
-                <code>{runState.stopInfo.code}</code>)
-              </p>
-              <p style={{ margin: 0 }}>{runState.stopInfo.message}</p>
-            </div>
+            <StopNoticeBanner
+              code={runState.stopInfo.code}
+              message={runState.stopInfo.message}
+            />
             <div className="btn-row">
               <button
                 type="button"
@@ -285,13 +283,10 @@ export function KpiDiagnosisTab({
         <div className="card">
           <h2>KPI &amp; Chẩn đoán biến động</h2>
           {runState.stopInfo ? (
-            <div className="notice-banner notice-banner--warn">
-              <p style={{ margin: "0 0 6px", fontWeight: 700 }}>
-                Agent dừng tại chốt kiểm tra (
-                <code>{runState.stopInfo.code}</code>)
-              </p>
-              <p style={{ margin: 0 }}>{runState.stopInfo.message}</p>
-            </div>
+            <StopNoticeBanner
+              code={runState.stopInfo.code}
+              message={runState.stopInfo.message}
+            />
           ) : (
             <div className="notice-banner notice-banner--info">
               Chưa có dữ liệu KPI và chẩn đoán.

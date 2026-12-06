@@ -6,6 +6,7 @@ import type {
   RunState,
   SkillDataPreparationOutput,
 } from "../lib/ui/types";
+import { StopNoticeBanner } from "./StopNoticeBanner";
 
 interface QualityTabProps {
   runState: RunState;
@@ -30,13 +31,10 @@ export function QualityTab({ runState, onGoToData }: QualityTabProps) {
         >
           <div className="card">
             <h2>Chất lượng dữ liệu</h2>
-            <div className="notice-banner notice-banner--warn">
-              <p style={{ margin: "0 0 6px", fontWeight: 700 }}>
-                Agent dừng tại chốt kiểm tra (
-                <code>{runState.stopInfo.code}</code>)
-              </p>
-              <p style={{ margin: 0 }}>{runState.stopInfo.message}</p>
-            </div>
+            <StopNoticeBanner
+              code={runState.stopInfo.code}
+              message={runState.stopInfo.message}
+            />
             <div className="btn-row">
               <button
                 type="button"
@@ -91,13 +89,10 @@ export function QualityTab({ runState, onGoToData }: QualityTabProps) {
         <div className="card">
           <h2>Chất lượng dữ liệu</h2>
           {runState.stopInfo ? (
-            <div className="notice-banner notice-banner--warn">
-              <p style={{ margin: "0 0 6px", fontWeight: 700 }}>
-                Agent dừng tại chốt kiểm tra (
-                <code>{runState.stopInfo.code}</code>)
-              </p>
-              <p style={{ margin: 0 }}>{runState.stopInfo.message}</p>
-            </div>
+            <StopNoticeBanner
+              code={runState.stopInfo.code}
+              message={runState.stopInfo.message}
+            />
           ) : (
             <div className="notice-banner notice-banner--info">
               Chưa có dữ liệu chuẩn bị từ Agent.
@@ -237,7 +232,7 @@ export function QualityTab({ runState, onGoToData }: QualityTabProps) {
       </div>
 
       <div className="card">
-        <h3>Ngưỡng Gate 2 &amp; toàn vẹn nối bảng (Enrich)</h3>
+        <h3>Ngưỡng Gate 2 &amp; toàn vẹn nối bảng</h3>
         <div className="summary-grid">
           <div className="summary-box">
             <div className="summary-label">Kết luận Gate 2</div>
@@ -271,7 +266,7 @@ export function QualityTab({ runState, onGoToData }: QualityTabProps) {
             <tbody>
               <tr>
                 <td>
-                  <code>record_id</code> duy nhất (<code>uniqueRecordIds</code>)
+                  Mã <code>record_id</code> duy nhất
                 </td>
                 <td>
                   <span
@@ -286,9 +281,7 @@ export function QualityTab({ runState, onGoToData }: QualityTabProps) {
                 </td>
               </tr>
               <tr>
-                <td>
-                  Không nhân bản dòng khi nối bảng (<code>fanOutFree</code>)
-                </td>
+                <td>Không nhân bản dòng khi nối bảng</td>
                 <td>
                   <span
                     className={
@@ -302,9 +295,7 @@ export function QualityTab({ runState, onGoToData }: QualityTabProps) {
                 </td>
               </tr>
               <tr>
-                <td>
-                  Nhất quán nối sự kiện (<code>eventJoinConsistent</code>)
-                </td>
+                <td>Nhất quán nối sự kiện</td>
                 <td>
                   <span
                     className={
@@ -320,10 +311,7 @@ export function QualityTab({ runState, onGoToData }: QualityTabProps) {
                 </td>
               </tr>
               <tr>
-                <td>
-                  Đối soát doanh thu sau nối bảng (
-                  <code>revenueReconciled</code>)
-                </td>
+                <td>Đối soát doanh thu sau nối bảng</td>
                 <td>
                   <span
                     className={

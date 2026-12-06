@@ -9,6 +9,7 @@ import {
 import type { DataSourceMode, UploadFileInput } from "../lib/ui/request";
 import { formatBytesVi, formatIntVi } from "../lib/ui/runner";
 import type { RunState, StepProgressStatus } from "../lib/ui/types";
+import { StopNoticeBanner } from "./StopNoticeBanner";
 
 interface DataTabProps {
   source: DataSourceMode;
@@ -82,6 +83,19 @@ function translateSkillStatus(status: string): {
       return { label: "Dừng", badgeClass: "badge badge-warn" };
     default:
       return { label: "Bỏ qua", badgeClass: "badge badge-neutral" };
+  }
+}
+
+function translateAgentRunStatus(status: string): string {
+  switch (status) {
+    case "completed":
+      return "Hoàn tất";
+    case "completed_with_warnings":
+      return "Hoàn tất (có cảnh báo)";
+    case "stopped":
+      return "Dừng tại chốt kiểm tra";
+    default:
+      return status;
   }
 }
 
@@ -476,23 +490,17 @@ export function DataTab({
               className="notice-banner notice-banner--ok"
               style={{ marginTop: 14 }}
             >
-              <strong>Trạng thái: Hoàn tất (done).</strong> Đã có đầy đủ kết
-              quả Agent và insight rule-based cho đầu vào hiện tại (bấm &ldquo;Chạy
+              <strong>Trạng thái: Hoàn tất.</strong> Đã có đầy đủ kết quả
+              Agent và insight rule-based cho đầu vào hiện tại (bấm &ldquo;Chạy
               lại&rdquo; nếu muốn thực thi lại).
             </div>
           )}
 
           {runState.status === "stopped" && runState.stopInfo && (
-            <div
-              className="notice-banner notice-banner--warn"
-              style={{ marginTop: 14 }}
-            >
-              <p style={{ margin: "0 0 6px", fontWeight: 700 }}>
-                Trạng thái: Agent dừng theo chốt kiểm tra (
-                <code>{runState.stopInfo.code}</code>)
-              </p>
-              <p style={{ margin: 0 }}>{runState.stopInfo.message}</p>
-            </div>
+            <StopNoticeBanner
+              code={runState.stopInfo.code}
+              message={runState.stopInfo.message}
+            />
           )}
 
           {runState.status === "error" && runState.errorInfo && (
@@ -502,11 +510,10 @@ export function DataTab({
               style={{ marginTop: 14 }}
             >
               <p style={{ margin: "0 0 6px", fontWeight: 700 }}>
-                Lỗi ở bước{" "}
+                Không thể hoàn tất bước{" "}
                 {runState.errorInfo.step === "agent"
                   ? "1 (Chạy Agent)"
                   : "2 (Tổng hợp insight)"}
-                : <code>{runState.errorInfo.code}</code>
               </p>
               <p style={{ margin: 0 }}>{runState.errorInfo.message}</p>
             </div>
@@ -515,7 +522,7 @@ export function DataTab({
           {(agentData || runState.timings.totalMs !== null) && (
             <div className="summary-grid">
               <div className="summary-box">
-                <div className="summary-label">Mã chạy (runId)</div>
+                <div className="summary-label">Mã phiên chạy</div>
                 <div className="summary-value" style={{ fontSize: "13.5px" }}>
                   {agentData ? <code>{agentData.runId}</code> : "Chưa có dữ liệu"}
                 </div>
@@ -549,7 +556,9 @@ export function DataTab({
               <div className="summary-box">
                 <div className="summary-label">Trạng thái Agent</div>
                 <div className="summary-value">
-                  {agentData ? agentData.status : "Chưa có dữ liệu"}
+                  {agentData
+                    ? translateAgentRunStatus(agentData.status)
+                    : "Chưa có dữ liệu"}
                 </div>
               </div>
               <div className="summary-box">

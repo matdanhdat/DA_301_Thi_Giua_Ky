@@ -2,6 +2,20 @@
 
 import { formatIntVi } from "../lib/ui/runner";
 import type { RunState, TabId } from "../lib/ui/types";
+import { StopNoticeBanner } from "./StopNoticeBanner";
+
+function translateAgentStatus(status: string | undefined): string {
+  switch (status) {
+    case "completed":
+      return "Hoàn tất";
+    case "completed_with_warnings":
+      return "Hoàn tất (có cảnh báo)";
+    case "stopped":
+      return "Dừng tại chốt kiểm tra";
+    default:
+      return "Chưa có dữ liệu";
+  }
+}
 
 interface PlaceholderTabProps {
   tabId: Exclude<TabId, "overview" | "data">;
@@ -31,13 +45,10 @@ export function PlaceholderTab({
         <p className="muted">{description}</p>
 
         {runState.status === "stopped" && runState.stopInfo ? (
-          <div className="notice-banner notice-banner--warn">
-            <p style={{ margin: "0 0 6px", fontWeight: 700 }}>
-              Agent dừng tại chốt kiểm tra (
-              <code>{runState.stopInfo.code}</code>)
-            </p>
-            <p style={{ margin: 0 }}>{runState.stopInfo.message}</p>
-          </div>
+          <StopNoticeBanner
+            code={runState.stopInfo.code}
+            message={runState.stopInfo.message}
+          />
         ) : !hasResult ? (
           <div className="notice-banner notice-banner--info">
             Chạy Agent ở tab Dữ liệu để xem kết quả.
@@ -49,7 +60,7 @@ export function PlaceholderTab({
               <code>{runState.agent?.runId}</code>)
             </p>
             <p style={{ margin: 0 }}>
-              Trạng thái Agent: <strong>{runState.agent?.status}</strong>
+              Trạng thái Agent: <strong>{translateAgentStatus(runState.agent?.status)}</strong>
               {runState.insights
                 ? ` — Đã sẵn sàng ${formatIntVi(runState.insights.insights.length)} insight và ${formatIntVi(runState.insights.actions.length)} hành động (chi tiết trực quan hoàn thiện ở bước tiếp theo).`
                 : " — Đang chờ kết quả insight rule-based hoàn tất."}

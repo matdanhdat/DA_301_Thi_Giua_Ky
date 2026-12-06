@@ -19,6 +19,7 @@ import type {
   SkillsRegistryResponse,
   StopRule,
 } from "../lib/ui/types";
+import { StopNoticeBanner } from "./StopNoticeBanner";
 
 interface AgentReportTabProps {
   source: DataSourceMode;
@@ -136,13 +137,10 @@ export function AgentReportTab({
         >
           <div className="card">
             <h2>Agent &amp; Báo cáo</h2>
-            <div className="notice-banner notice-banner--warn">
-              <p style={{ margin: "0 0 6px", fontWeight: 700 }}>
-                Agent dừng tại chốt kiểm tra (
-                <code>{runState.stopInfo.code}</code>)
-              </p>
-              <p style={{ margin: 0 }}>{runState.stopInfo.message}</p>
-            </div>
+            <StopNoticeBanner
+              code={runState.stopInfo.code}
+              message={runState.stopInfo.message}
+            />
             <div className="btn-row">
               <button
                 type="button"
@@ -328,7 +326,7 @@ export function AgentReportTab({
       </div>
 
       <div className="card">
-        <h3>Các chốt kiểm tra (Checkpoints)</h3>
+        <h3>Các chốt kiểm tra</h3>
         <div className="table-wrap">
           <table>
             <thead>
@@ -349,7 +347,13 @@ export function AgentReportTab({
                   <td>
                     <code>{cp.step}</code>
                   </td>
-                  <td>{cp.severity}</td>
+                  <td>
+                    {cp.severity === "blocker"
+                      ? "Bắt buộc"
+                      : cp.severity === "warning"
+                        ? "Cảnh báo"
+                        : cp.severity}
+                  </td>
                   <td>
                     <span
                       className={
@@ -368,7 +372,7 @@ export function AgentReportTab({
       </div>
 
       <div className="card">
-        <h3>Quy tắc dừng / tiếp tục (Stop Rules từ hệ thống)</h3>
+        <h3>Quy tắc dừng / tiếp tục từ hệ thống</h3>
         {skillsError ? (
           <div className="notice-banner notice-banner--warn">{skillsError}</div>
         ) : !stopRules ? (
@@ -399,7 +403,11 @@ export function AgentReportTab({
                             : "badge badge-ok"
                         }
                       >
-                        {rule.action}
+                        {rule.action === "STOP"
+                          ? "Dừng"
+                          : rule.action === "CONTINUE"
+                            ? "Tiếp tục"
+                            : rule.action}
                       </span>
                     </td>
                     <td>{rule.condition}</td>

@@ -2,6 +2,7 @@
 
 import { fmtAuto, fmtInt, fmtNum, fmtPct } from "../lib/ui/format";
 import type { EdaResult, HistogramBin, RunState } from "../lib/ui/types";
+import { StopNoticeBanner } from "./StopNoticeBanner";
 
 interface EdaTabProps {
   runState: RunState;
@@ -118,13 +119,10 @@ export function EdaTab({ runState, onGoToData }: EdaTabProps) {
         <section id="panel-eda" role="tabpanel" aria-labelledby="tab-eda">
           <div className="card">
             <h2>Khám phá dữ liệu (EDA)</h2>
-            <div className="notice-banner notice-banner--warn">
-              <p style={{ margin: "0 0 6px", fontWeight: 700 }}>
-                Agent dừng tại chốt kiểm tra (
-                <code>{runState.stopInfo.code}</code>)
-              </p>
-              <p style={{ margin: 0 }}>{runState.stopInfo.message}</p>
-            </div>
+            <StopNoticeBanner
+              code={runState.stopInfo.code}
+              message={runState.stopInfo.message}
+            />
             <div className="btn-row">
               <button
                 type="button"
@@ -170,13 +168,10 @@ export function EdaTab({ runState, onGoToData }: EdaTabProps) {
         <div className="card">
           <h2>Khám phá dữ liệu (EDA)</h2>
           {runState.stopInfo ? (
-            <div className="notice-banner notice-banner--warn">
-              <p style={{ margin: "0 0 6px", fontWeight: 700 }}>
-                Agent dừng tại chốt kiểm tra (
-                <code>{runState.stopInfo.code}</code>)
-              </p>
-              <p style={{ margin: 0 }}>{runState.stopInfo.message}</p>
-            </div>
+            <StopNoticeBanner
+              code={runState.stopInfo.code}
+              message={runState.stopInfo.message}
+            />
           ) : (
             <div className="notice-banner notice-banner--info">
               Chưa có dữ liệu EDA từ lượt chạy hiện tại.
