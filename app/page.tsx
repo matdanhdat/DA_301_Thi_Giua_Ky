@@ -39,7 +39,7 @@ const TAB_HEADER_META: Record<
     crumb: "Dữ liệu",
     title: "Nguồn dữ liệu & Điều phối Agent",
     subtitle:
-      "Chọn bộ dữ liệu mẫu De_03 hoặc tải lên CSV để kiểm toán và tổng hợp insight.",
+      "Chọn bộ dữ liệu mẫu Đề 03 hoặc tải lên CSV để kiểm toán và tổng hợp insight.",
   },
   quality: {
     crumb: "Chất lượng",

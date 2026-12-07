@@ -210,7 +210,7 @@ export function DataTab({
                 />
               </svg>
               <div>
-                <strong>Dữ liệu có sẵn De_03</strong>
+                <strong>Dữ liệu có sẵn Đề 03</strong>
                 <div className="muted" style={{ fontSize: "13.5px" }}>
                   Sử dụng bộ dữ liệu chuẩn trong thư mục hệ thống để kiểm chứng
                   đầy đủ quy trình.
@@ -498,7 +498,7 @@ export function DataTab({
               <div className="idle-guide-body">
                 <strong>Chọn nguồn</strong>
                 <p className="muted">
-                  Dùng dữ liệu có sẵn De_03 hoặc tải lên 1–3 tệp CSV từ máy bạn.
+                  Dùng dữ liệu có sẵn Đề 03 hoặc tải lên 1–3 tệp CSV từ máy bạn.
                 </p>
               </div>
             </li>
@@ -659,7 +659,7 @@ export function DataTab({
                 <div className="summary-value">
                   {agentData
                     ? agentData.source === "builtin"
-                      ? "Dữ liệu có sẵn De_03"
+                      ? "Dữ liệu có sẵn Đề 03"
                       : `Tải lên (${formatIntVi(agentData.inputSummary.length)} tệp)`
                     : "Chưa có dữ liệu"}
                 </div>

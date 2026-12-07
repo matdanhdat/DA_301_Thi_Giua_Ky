@@ -5,7 +5,7 @@ interface OverviewTabProps {
 }
 
 const PIPELINE_FLOW_STEPS = [
-  { step: "1", num: "Bước 1", label: "Dữ liệu", desc: "Chọn De_03 hoặc CSV tải lên" },
+  { step: "1", num: "Bước 1", label: "Dữ liệu", desc: "Chọn Đề 03 hoặc CSV tải lên" },
   { step: "2", num: "Bước 2", label: "Làm sạch", desc: "Kiểm toán & tách dòng lỗi" },
   { step: "3", num: "Bước 3", label: "EDA", desc: "Phân phối, 12 tháng, giả thuyết" },
   { step: "4", num: "Bước 4", label: "KPI & Chẩn đoán", desc: "6 KPI, phân rã Q3 → Q4" },
@@ -16,7 +16,7 @@ const QUICK_GUIDE_ITEMS = [
   {
     step: "1",
     title: "Chọn nguồn dữ liệu",
-    desc: "Dùng bộ dữ liệu mẫu De_03 có sẵn hoặc tải lên 1–3 tệp CSV từ máy bạn.",
+    desc: "Dùng bộ dữ liệu mẫu Đề 03 có sẵn hoặc tải lên 1–3 tệp CSV từ máy bạn.",
   },
   {
     step: "2",
