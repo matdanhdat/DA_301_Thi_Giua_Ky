@@ -254,7 +254,7 @@ export function OverviewTab({ onStart }: OverviewTabProps) {
       </div>
 
       <div className="card">
-        <h3>Quy trình xử lý 5 bước</h3>
+        <h3>Quy trình 5 bước (do 4 Skill của Agent thực hiện)</h3>
         <div className="pipeline-steps" aria-label="Quy trình 5 bước">
           {PIPELINE_FLOW_STEPS.map((item) => (
             <div key={item.label} className="pipeline-step-card">
