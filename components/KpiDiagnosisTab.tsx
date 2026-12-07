@@ -631,7 +631,7 @@ export function KpiDiagnosisTab({
 
         {isComparable && (
           <ChartCard
-            code="C1"
+            code="Biểu đồ 1"
             title="Tổng doanh thu ghi nhận Q3 so với Q4 năm 2025"
             question="Tổng quy mô doanh thu ghi nhận thay đổi bao nhiêu giữa Q3 và Q4?"
             svgHtml={c1Svg}
@@ -744,7 +744,7 @@ export function KpiDiagnosisTab({
             key === "category" &&
             diagOutput.decomposition.category.comparable && (
               <ChartCard
-                code="C5"
+                code="Biểu đồ 2"
                 title="Phân rã thác nước chênh lệch Q3 → Q4 theo ngành hàng"
                 question="Mỗi ngành hàng đóng góp bao nhiêu vào chênh lệch doanh thu Q3 → Q4?"
                 svgHtml={c5Svg}
@@ -755,20 +755,20 @@ export function KpiDiagnosisTab({
             diagOutput.decomposition.channel.comparable && (
               <>
                 <ChartCard
-                  code="C4"
+                  code="Biểu đồ 3"
                   title="Cơ cấu doanh thu theo kênh Q3 và Q4"
                   question="Cơ cấu đóng góp doanh thu của các kênh bán hàng thay đổi ra sao giữa Q3 và Q4?"
                   svgHtml={c4Svg}
                 />
                 <ChartCard
-                  code="Donut Q4"
+                  code="Biểu đồ 4"
                   title="Cơ cấu doanh thu Q4 theo kênh"
                   question="Tỷ trọng đóng góp doanh thu Q4 năm 2025 phân bổ ra sao giữa các kênh?"
                   svgHtml={c4DonutSvg}
                   sourceNote="Nguồn: bảng phân rã theo kênh"
                 />
                 <ChartCard
-                  code="C6"
+                  code="Biểu đồ 5"
                   title="Phân rã thác nước chênh lệch Q3 → Q4 theo kênh"
                   question="Mỗi kênh bán hàng đóng góp bao nhiêu vào chênh lệch doanh thu Q3 → Q4?"
                   svgHtml={c6Svg}
@@ -788,7 +788,7 @@ export function KpiDiagnosisTab({
             key === "category" &&
             diagOutput.attribution.category.comparable && (
               <ChartCard
-                code="C10"
+                code="Biểu đồ 6"
                 title="Tỷ lệ trả lại theo ngành hàng Q3 và Q4"
                 question="Tỷ lệ đơn RETURNED trên tổng COMPLETED + RETURNED của từng ngành hàng đổi ra sao?"
                 svgHtml={c10Svg}
