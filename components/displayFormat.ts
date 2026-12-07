@@ -7,7 +7,7 @@ import { fmtInt, fmtNum } from "../lib/ui/format";
 export function formatCheckpointDetailForUi(detail: string): string {
   // Format long decimal literals (3+ fractional digits) first, before thousand-dot grouping.
   const roundedDecimals = detail.replace(
-    /([=:\s(])(-?\d+\.\d{3,})(?![\d.])/g,
+    /([=:\s(])(-?\d+\.\d{3,})(?!(?:\d|\.\d))/g,
     (_full, prefix: string, numStr: string) => {
       const n = Number(numStr);
       return Number.isFinite(n) ? `${prefix}${fmtNum(n, 2)}` : `${prefix}${numStr}`;
