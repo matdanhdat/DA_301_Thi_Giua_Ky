@@ -6,6 +6,7 @@ import type {
   RunState,
   SkillDataPreparationOutput,
 } from "../lib/ui/types";
+import { formatCheckpointDetailForUi } from "./displayFormat";
 import { StopNoticeBanner } from "./StopNoticeBanner";
 
 interface QualityTabProps {
@@ -214,7 +215,8 @@ export function QualityTab({ runState, onGoToData }: QualityTabProps) {
         <h3>Kết quả Gate 1 &amp; đối soát theo từng tệp</h3>
         {gate1Cp && (
           <p className="muted" style={{ marginTop: 0 }}>
-            Chốt Gate 1 (<code>{gate1Cp.id}</code>): {gate1Cp.detail}
+            Chốt Gate 1 (<code>{gate1Cp.id}</code>):{" "}
+            {formatCheckpointDetailForUi(gate1Cp.detail)}
           </p>
         )}
         <div className="table-wrap">

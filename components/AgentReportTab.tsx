@@ -13,12 +13,13 @@ import {
   type ExportFileType,
   type UploadFileInput,
 } from "../lib/ui/request";
-import type {
-  RunState,
-  SkillDataPreparationOutput,
-  SkillsRegistryResponse,
-  StopRule,
+import {
+  type RunState,
+  type SkillDataPreparationOutput,
+  type SkillsRegistryResponse,
+  type StopRule,
 } from "../lib/ui/types";
+import { formatCheckpointDetailForUi } from "./displayFormat";
 import { StopNoticeBanner } from "./StopNoticeBanner";
 
 interface AgentReportTabProps {
@@ -446,7 +447,7 @@ export function AgentReportTab({
                       {cp.passed ? "Đạt" : "Không đạt"}
                     </span>
                   </td>
-                  <td>{cp.detail}</td>
+                  <td>{formatCheckpointDetailForUi(cp.detail)}</td>
                 </tr>
               ))}
             </tbody>
@@ -579,8 +580,7 @@ export function AgentReportTab({
         <h3>Báo cáo HTML đầy đủ</h3>
         <p className="muted" style={{ marginTop: 0 }}>
           Báo cáo độc lập gồm 12 biểu đồ SVG và 8 mục kiểm toán. Xem trực tiếp
-          trong khung an toàn (<code>sandbox=&quot;&quot;</code>) hoặc tải tệp HTML về
-          máy.
+          trong khung an toàn hoặc tải tệp HTML về máy.
         </p>
 
         <div className="btn-row" style={{ marginTop: 8 }}>
